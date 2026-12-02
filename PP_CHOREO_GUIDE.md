@@ -55,12 +55,15 @@ The code publishes a Field2d at **`SmartDashboard/Auto Field`** with these layer
 You can view it in any of these:
 
 - **Sim GUI / Glass**: open `SmartDashboard → Auto Field`. Right-click the field to pick the year's field image.
-- **AdvantageScope** (recommended; it ships with WPILib):
+- **AdvantageScope** (recommended; it ships with WPILib). Use the **struct** topics. They are typed `Pose2d` values, so AdvantageScope always reads the rotation correctly.
   1. Connect with **File → Connect to Simulator** (or **Connect to Robot** on a real robot).
   2. Add a **2D Field** or **3D Field** tab.
-  3. Drag `SmartDashboard/Auto Field/Robot` in as the robot.
-  4. Drag `Choreo Traj` or `PP Path` in as a **Trajectory**.
-  5. You can also drag `DriveState/Pose` (Phoenix telemetry) or `DriveState/ModuleStates` into a **Swerve** tab.
+  3. Drag in `DriveState/Pose` as the **Robot**.
+  4. Drag in `Auto/ChoreoTrajectory` or `Auto/PPPath` as a **Trajectory**.
+  5. Drag in `Auto/ChoreoTarget` or `Auto/PPTarget` as a **Ghost**. This is where the follower wants the robot to be right now.
+  6. To check heading tracking, add a **Line Graph** tab and plot `DriveState/Pose` → rotation against `Auto/ChoreoTarget` (or `Auto/PPTarget`) → rotation.
+  7. You can also drag `DriveState/ModuleStates` into a **Swerve** tab.
+  - Don't use `Pose/Robot` or `SmartDashboard/Auto Field/Robot` here. Those are Field2d number arrays with the angle in **degrees**. If they get read as radians, the robot looks like it spins randomly.
 - **Elastic / Shuffleboard**: add the `Auto Field` Field2d widget and the `Auto Mode` chooser.
 
 To compare the planned path with what the robot really drove, record a match. Then open the `.wpilog` file (or the `.hoot` file through CTRE's tools) in AdvantageScope.
@@ -137,5 +140,6 @@ You can also split one trajectory at a waypoint (mark it **Split** in Choreo) an
 |---|---|
 | Choreo auto does nothing / "trajectory not found" | The trajectory name in Choreo ≠ the string in `routine.trajectory(...)`, or you didn't deploy after saving. |
 | Robot starts in the wrong place | Both autos reset odometry to the path's start pose. Physically place the robot there before enabling. |
+| Robot heading in AdvantageScope looks random / jumpy | (1) You dragged a Field2d number array (`Pose/Robot`, `Auto Field/Robot`), which is in degrees. Use the `DriveState/Pose` struct instead. (2) `SimplePath` / `Tests` *intentionally* spin to 90° and back in about 1 s. Use `LPath` for a constant heading. (3) On Red, the heading is 180°, and a line graph flips between +180 and −180. That's the same angle, not a jump. |
 | Path mirrored unexpectedly | Check the alliance color in the Driver Station / Sim GUI. Red flips paths. |
 | `./gradlew build` fails in `AutoFilesTest` | A `.path` or `.traj` file is broken or empty. Re-save or regenerate it in the GUI. |

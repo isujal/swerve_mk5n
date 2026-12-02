@@ -18,7 +18,11 @@ import com.pathplanner.lib.util.PathPlannerLogging;
 import choreo.auto.AutoFactory;
 import choreo.auto.AutoRoutine;
 
+import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.networktables.NetworkTableInstance;
+import edu.wpi.first.networktables.StructArrayPublisher;
+import edu.wpi.first.networktables.StructPublisher;
 import edu.wpi.first.wpilibj.smartdashboard.Field2d;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
@@ -54,6 +58,18 @@ public class RobotContainer {
     /* Field view that shows the robot, the active PathPlanner path and the active Choreo trajectory */
     private final Field2d autoField = new Field2d();
 
+    /*
+     * The same data as typed Pose2d structs under the "Auto" table. Use these in AdvantageScope:
+     * struct poses carry their rotation unambiguously (Field2d arrays are x, y, DEGREES).
+     */
+    private final NetworkTableInstance nt = NetworkTableInstance.getDefault();
+    private final StructArrayPublisher<Pose2d> ppPathPub =
+        nt.getStructArrayTopic("Auto/PPPath", Pose2d.struct).publish();
+    private final StructPublisher<Pose2d> ppTargetPub =
+        nt.getStructTopic("Auto/PPTarget", Pose2d.struct).publish();
+    private final StructArrayPublisher<Pose2d> choreoTrajPub =
+        nt.getStructArrayTopic("Auto/ChoreoTrajectory", Pose2d.struct).publish();
+
     /* Choreo */
     private final AutoFactory choreoFactory;
     private final AutoRoutines choreoRoutines;
@@ -70,16 +86,24 @@ public class RobotContainer {
         autoChooser = AutoBuilder.buildAutoChooser("Tests"); // default = PathPlanner "Tests" auto
 
         // Draw the PathPlanner path currently being followed + its target pose on the field
-        PathPlannerLogging.setLogActivePathCallback(poses -> autoField.getObject("PP Path").setPoses(poses));
-        PathPlannerLogging.setLogTargetPoseCallback(pose -> autoField.getObject("PP Target").setPose(pose));
+        PathPlannerLogging.setLogActivePathCallback(poses -> {
+            autoField.getObject("PP Path").setPoses(poses);
+            ppPathPub.set(poses.toArray(new Pose2d[0]));
+        });
+        PathPlannerLogging.setLogTargetPoseCallback(pose -> {
+            autoField.getObject("PP Target").setPose(pose);
+            ppTargetPub.set(pose);
+        });
 
         /* ---------- Choreo ---------- */
         // The logger draws the Choreo trajectory on the field while it runs and clears it when done
         choreoFactory = drivetrain.createAutoFactory((traj, isStart) -> {
             if (isStart) {
                 autoField.getObject("Choreo Traj").setPoses(traj.getPoses());
+                choreoTrajPub.set(traj.getPoses());
             } else {
                 autoField.getObject("Choreo Traj").setPoses();
+                choreoTrajPub.set(new Pose2d[0]);
             }
         });
         choreoRoutines = new AutoRoutines(choreoFactory);
