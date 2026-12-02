@@ -7,11 +7,9 @@ import choreo.auto.AutoTrajectory;
 /**
  * Choreo auto routines.
  *
- * Every .traj file in src/main/deploy/choreo is added to the auto chooser automatically
- * through {@link #followTrajectory(String)}, so you do NOT need to touch this file to run a
- * single trajectory. Add a method here only for multi-step routines (chaining trajectories,
- * running mechanisms at event markers, etc.) and register it in RobotContainer with
- * addChoreoRoutine(...).
+ * Choreo has no "auto" files, so each AUTO is a method here. Trajectories (.traj in
+ * src/main/deploy/choreo) are only paths; they appear in the auto chooser only through
+ * a routine that you register in RobotContainer.buildAutoChooser() with addChoreoRoutine(...).
  */
 public class AutoRoutines {
     private final AutoFactory m_factory;
@@ -21,7 +19,7 @@ public class AutoRoutines {
     }
 
     /**
-     * Resets odometry to the start of the trajectory, then follows it.
+     * Helper: resets odometry to the start of the trajectory, then follows it.
      *
      * @param trajName trajectory name in Choreo (= .traj file name without the extension)
      */
@@ -34,6 +32,16 @@ public class AutoRoutines {
                 .andThen(traj.cmd())
         );
         return routine;
+    }
+
+    /** Auto: follow deploy/choreo/LPath.traj, (3, 6) -> (5, 6) -> (5, 4). */
+    public AutoRoutine lPathAuto() {
+        return followTrajectory("LPath");
+    }
+
+    /** Auto: follow deploy/choreo/SimplePath.traj. */
+    public AutoRoutine simplePathAuto() {
+        return followTrajectory("SimplePath");
     }
 
     /*

@@ -9,8 +9,6 @@ import static edu.wpi.first.units.Units.*;
 import com.ctre.phoenix6.swerve.SwerveModule.DriveRequestType;
 import com.ctre.phoenix6.swerve.SwerveRequest;
 
-import java.io.File;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Supplier;
@@ -18,13 +16,10 @@ import java.util.function.Supplier;
 import com.pathplanner.lib.auto.AutoBuilder;
 import com.pathplanner.lib.commands.FollowPathCommand;
 import com.pathplanner.lib.commands.PathPlannerAuto;
-import com.pathplanner.lib.path.PathPlannerPath;
 import com.pathplanner.lib.util.PathPlannerLogging;
 
-import choreo.Choreo;
 import choreo.auto.AutoFactory;
 import choreo.auto.AutoRoutine;
-import choreo.trajectory.SwerveSample;
 
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
@@ -32,7 +27,6 @@ import edu.wpi.first.networktables.NetworkTableInstance;
 import edu.wpi.first.networktables.StructArrayPublisher;
 import edu.wpi.first.networktables.StructPublisher;
 import edu.wpi.first.wpilibj.DriverStation;
-import edu.wpi.first.wpilibj.Filesystem;
 import edu.wpi.first.wpilibj.smartdashboard.Field2d;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
@@ -85,15 +79,11 @@ public class RobotContainer {
     private final AutoRoutines choreoRoutines;
 
     /*
-     * ONE chooser ("Auto Mode") for BOTH libraries, filled AUTOMATICALLY at startup from the
-     * files deployed to the robot:
-     *   "PP Auto: X"   <- deploy/pathplanner/autos/X.auto
-     *   "PP Path: X"   <- deploy/pathplanner/paths/X.path   (reset odometry + follow the path)
-     *   "Choreo: X"    <- deploy/choreo/X.traj              (reset odometry + follow the trajectory)
-     * Make a path in either GUI, save, deploy -> it shows up in Elastic. No code changes needed.
+     * ONE chooser ("Auto Mode") for BOTH libraries. It holds AUTOS ONLY, never bare paths:
+     *   "PP Auto: X"  <- deploy/pathplanner/autos/X.auto  (added automatically)
+     *   "Choreo: X"   <- a routine in AutoRoutines.java registered in buildAutoChooser()
      */
     private final SendableChooser<Command> autoChooser = new SendableChooser<>();
-    private int ppAutoCount, ppPathCount, choreoCount;
 
     public RobotContainer() {
         /* ---------- PathPlanner (AutoBuilder is configured in CommandSwerveDrivetrain) ---------- */
@@ -133,11 +123,17 @@ public class RobotContainer {
         CommandScheduler.getInstance().schedule(choreoFactory.warmupCmd());
     }
 
-    /** Fills the chooser with every PathPlanner auto, PathPlanner path and Choreo trajectory. */
+    /**
+     * Fills the chooser with AUTOS ONLY (never bare paths):
+     *   - every PathPlanner .auto file  -> "PP Auto: <name>"   (automatic)
+     *   - the Choreo routines listed below -> "Choreo: <name>" (add them by hand)
+     */
     private void buildAutoChooser() {
         autoChooser.setDefaultOption("Do Nothing", Commands.none().withName("Do Nothing"));
 
-        // 1) PathPlanner autos (.auto)
+        // 1) PathPlanner autos: every deploy/pathplanner/autos/*.auto is added automatically.
+        //    Paths (.path) are NOT added; put a path inside an auto in the PathPlanner GUI to run it.
+        int ppAutoCount = 0;
         for (String name : sorted(AutoBuilder.getAllAutoNames())) {
             try {
                 autoChooser.addOption("PP Auto: " + name, new PathPlannerAuto(name));
@@ -147,55 +143,16 @@ public class RobotContainer {
             }
         }
 
-        // 2) PathPlanner paths (.path) - each one runnable on its own
-        for (String name : listDeployFiles("pathplanner/paths", ".path")) {
-            try {
-                PathPlannerPath.fromPathFile(name); // validate now so a broken file is reported at startup
-                autoChooser.addOption("PP Path: " + name, ppPathCommand(name));
-                ppPathCount++;
-            } catch (Exception e) {
-                DriverStation.reportWarning("Skipping PathPlanner path '" + name + "': " + e.getMessage(), false);
-            }
-        }
+        // 2) Choreo autos: Choreo has no "auto" files, so an auto is a routine in AutoRoutines.java.
+        //    Trajectories (.traj) are NOT added on their own; register the routines you want to run here.
+        addChoreoRoutine("Choreo: LPath Auto", choreoRoutines::lPathAuto);
+        addChoreoRoutine("Choreo: SimplePath Auto", choreoRoutines::simplePathAuto);
 
-        // 3) Choreo trajectories (.traj)
-        for (String name : listDeployFiles("choreo", ".traj")) {
-            var traj = Choreo.<SwerveSample>loadTrajectory(name);
-            if (traj.isEmpty() || traj.get().samples().isEmpty()) {
-                DriverStation.reportWarning("Skipping Choreo trajectory '" + name
-                    + "': could not load it or it has no samples (press Generate in Choreo and save)", false);
-                continue;
-            }
-            addChoreoRoutine("Choreo: " + name, () -> choreoRoutines.followTrajectory(name));
-            choreoCount++;
-        }
-
-        // 4) Custom multi-step Choreo routines from AutoRoutines go here, e.g.:
-        // addChoreoRoutine("Choreo Routine: L then Simple", choreoRoutines::lThenSimple);
-
-        System.out.printf("[Auto] Chooser loaded %d PathPlanner autos, %d PathPlanner paths, %d Choreo trajectories%n",
-            ppAutoCount, ppPathCount, choreoCount);
+        System.out.printf("[Auto] Chooser loaded %d PathPlanner autos, %d Choreo routines%n",
+            ppAutoCount, choreoRoutineCount);
     }
 
-    /**
-     * Resets odometry to the path's start pose, then follows the path (both mirrored on Red).
-     * Built when auto starts so the alliance color is current.
-     */
-    private Command ppPathCommand(String name) {
-        return Commands.defer(() -> {
-            try {
-                PathPlannerPath path = PathPlannerPath.fromPathFile(name);
-                // Blue-side start pose. AutoBuilder.resetOdom() and followPath() both
-                // mirror for the Red alliance themselves, so do NOT flip it here.
-                Pose2d start = path.getStartingHolonomicPose()
-                    .orElse(path.getPathPoses().get(0));
-                return AutoBuilder.resetOdom(start).andThen(AutoBuilder.followPath(path));
-            } catch (Exception e) {
-                DriverStation.reportError("Failed to load PathPlanner path '" + name + "': " + e.getMessage(), false);
-                return Commands.none();
-            }
-        }, Set.of(drivetrain)).withName("PP Path: " + name);
-    }
+    private int choreoRoutineCount = 0;
 
     /**
      * Adds a Choreo routine to the shared chooser. The routine is rebuilt every time
@@ -204,16 +161,7 @@ public class RobotContainer {
      */
     private void addChoreoRoutine(String name, Supplier<AutoRoutine> routine) {
         autoChooser.addOption(name, Commands.defer(() -> routine.get().cmd(), Set.of()).withName(name));
-    }
-
-    /** Names (without extension) of the files in a deploy sub-folder, sorted. */
-    private static List<String> listDeployFiles(String folder, String extension) {
-        File[] files = new File(Filesystem.getDeployDirectory(), folder)
-            .listFiles((dir, n) -> n.endsWith(extension));
-        if (files == null) return List.of();
-        return sorted(Arrays.stream(files)
-            .map(f -> f.getName().substring(0, f.getName().length() - extension.length()))
-            .toList());
+        choreoRoutineCount++;
     }
 
     private static List<String> sorted(List<String> names) {
