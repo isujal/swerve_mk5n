@@ -15,14 +15,26 @@ This project can run autos from **PathPlanner** and from **Choreo**. Both appear
 | Vendor libraries | `vendordeps/PathplannerLib.json`, `vendordeps/ChoreoLib2026.json` |
 | Test that every path file loads | `src/test/java/frc/robot/AutoFilesTest.java` (runs on `./gradlew build`) |
 
-### What's in the `Auto Mode` chooser
+### What's in the `Auto Mode` chooser (filled automatically)
 
-| Name in chooser | Library | What it does |
+When the robot code starts, it scans the deploy folder and adds **every** path file it finds. There's no list to keep up to date in the code.
+
+| Chooser entry | Comes from | What it does |
 |---|---|---|
-| `Tests` (default) | PathPlanner | `autos/Tests.auto` → follows `SimplePath` |
-| `LPath` | PathPlanner | `autos/LPath.auto` → L shape (slightly rounded corner) |
-| `Choreo: SimplePath` | Choreo | `choreo/SimplePath.traj` |
-| `Choreo: LPath` | Choreo | `choreo/LPath.traj` → sharp L with a full stop at the corner |
+| `Do Nothing` (default) | — | nothing (safe default) |
+| `PP Auto: <name>` | `pathplanner/autos/<name>.auto` | runs the PathPlanner auto |
+| `PP Path: <name>` | `pathplanner/paths/<name>.path` | resets odometry to the path start, then follows that one path |
+| `Choreo: <name>` | `choreo/<name>.traj` | resets odometry to the trajectory start, then follows it |
+
+So right now you'll see: `PP Auto: LPath`, `PP Auto: Tests`, `PP Path: LPath`, `PP Path: SimplePath`, `Choreo: LPath`, `Choreo: SimplePath`.
+
+**To add a new one:** create it in PathPlanner or Choreo, save, then deploy (`./gradlew deploy`). It appears in Elastic's `Auto Mode` dropdown after the robot code restarts.
+
+- A file that fails to load is skipped. You get a warning in the Driver Station / console, and it doesn't crash the robot.
+- A Choreo trajectory you never pressed **Generate** on has no samples, so it's skipped.
+- The console prints `[Auto] Chooser loaded N PathPlanner autos, N PathPlanner paths, N Choreo trajectories` at startup.
+
+**In Elastic:** add the `SmartDashboard/Auto Mode` widget and display it as a **ComboBox Chooser**.
 
 Each L path goes from **(3, 6) → (5, 6) → (5, 4)** (meters, blue-origin field coordinates). The robot drives 2 m forward, stops, then drives 2 m to its right. Its heading stays at 0°.
 
@@ -93,19 +105,19 @@ The repo already contains `choreo/LPath.traj`, so the code runs right away. Its 
 7. Click **Generate**. Choreo solves for the time-optimal path and writes `LPath.traj`.
 8. **Save** with `Ctrl+S`.
 9. **Deploy** with `./gradlew deploy` (or **WPILib: Deploy Robot Code**). Anything under `src/main/deploy/` is copied to the roboRIO.
-10. On the dashboard, choose **`Choreo: LPath`** and enable Autonomous.
+10. In Elastic's `Auto Mode` dropdown, pick **`Choreo: LPath`** (it's added automatically) and enable Autonomous.
 
 ### Adding another Choreo auto
 
-1. Make the trajectory in Choreo (say `MyPath`).
-2. Add a method in `AutoRoutines.java` (copy `lPathAuto()` and change `"LPath"` to `"MyPath"`).
-3. Register it in `RobotContainer`:
+For a single trajectory you don't need any code. Save it in Choreo, deploy, and it shows up as `Choreo: <name>`.
 
-   ```java
-   addChoreoAuto("Choreo: MyPath", choreoRoutines::myPathAuto);
-   ```
+For multi-step routines, use Choreo's chaining and triggers. Write a method in `AutoRoutines.java` (there's a commented `lThenSimple()` example), then register it in `RobotContainer.buildAutoChooser()`:
 
-Choreo's real strength is chaining trajectories and triggering mechanisms inside `AutoRoutines`, for example:
+```java
+addChoreoRoutine("Choreo Routine: L then Simple", choreoRoutines::lThenSimple);
+```
+
+Inside a routine:
 
 ```java
 var a = routine.trajectory("A");
@@ -121,7 +133,7 @@ You can also split one trajectory at a waypoint (mark it **Split** in Choreo) an
 
 1. Open **PathPlanner** and choose **Open Robot Project** → the repo root folder.
 2. Edit `LPath` under **Paths**. For a sharper corner, drag the corner waypoint's control handles closer to the waypoint. The *Slow Corner* constraint zone slows the robot near the corner.
-3. Autos live under **Autos**. Every `.auto` file appears in the chooser automatically.
+3. Autos live under **Autos**. Every `.auto` file appears as `PP Auto: <name>` and every `.path` file as `PP Path: <name>` automatically.
 4. PathPlanner robot settings (**Settings** tab) live in `pathplanner/settings.json`. Keep them consistent with Choreo's robot config.
 
 > PathPlanner can also follow a Choreo trajectory: `AutoBuilder.followPath(PathPlannerPath.fromChoreoTrajectory("LPath"))`, or check *Choreo paths* in a PathPlanner auto. The setup above keeps the two libraries separate on purpose, so it's clear which one is driving.
@@ -138,7 +150,8 @@ You can also split one trajectory at a waypoint (mark it **Split** in Choreo) an
 
 | Problem | Fix |
 |---|---|
-| Choreo auto does nothing / "trajectory not found" | The trajectory name in Choreo ≠ the string in `routine.trajectory(...)`, or you didn't deploy after saving. |
+| New path doesn't show in Elastic | Did you save it into *this* project's `src/main/deploy/...` folder and redeploy? Check the console for a `Skipping ...` warning. Unsaved / ungenerated Choreo trajectories are skipped. |
+| Choreo routine does nothing / "trajectory not found" | The trajectory name in Choreo ≠ the string in `routine.trajectory(...)`, or you didn't deploy after saving. |
 | Robot starts in the wrong place | Both autos reset odometry to the path's start pose. Physically place the robot there before enabling. |
 | Robot heading in AdvantageScope looks random / jumpy | (1) You dragged a Field2d number array (`Pose/Robot`, `Auto Field/Robot`), which is in degrees. Use the `DriveState/Pose` struct instead. (2) `SimplePath` / `Tests` *intentionally* spin to 90° and back in about 1 s. Use `LPath` for a constant heading. (3) On Red, the heading is 180°, and a line graph flips between +180 and −180. That's the same angle, not a jump. |
 | Path mirrored unexpectedly | Check the alliance color in the Driver Station / Sim GUI. Red flips paths. |

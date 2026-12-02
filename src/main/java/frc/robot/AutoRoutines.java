@@ -7,9 +7,11 @@ import choreo.auto.AutoTrajectory;
 /**
  * Choreo auto routines.
  *
- * Each routine loads one or more trajectories from src/main/deploy/choreo/<name>.traj.
- * The name passed to routine.trajectory(...) must match the trajectory name in Choreo
- * (which is also the .traj file name without the extension).
+ * Every .traj file in src/main/deploy/choreo is added to the auto chooser automatically
+ * through {@link #followTrajectory(String)}, so you do NOT need to touch this file to run a
+ * single trajectory. Add a method here only for multi-step routines (chaining trajectories,
+ * running mechanisms at event markers, etc.) and register it in RobotContainer with
+ * addChoreoRoutine(...).
  */
 public class AutoRoutines {
     private final AutoFactory m_factory;
@@ -18,33 +20,33 @@ public class AutoRoutines {
         m_factory = factory;
     }
 
-    /** Follows deploy/choreo/SimplePath.traj. */
-    public AutoRoutine simplePathAuto() {
-        final AutoRoutine routine = m_factory.newRoutine("SimplePath Auto");
-        final AutoTrajectory simplePath = routine.trajectory("SimplePath");
-
-        routine.active().onTrue(
-            simplePath.resetOdometry()
-                .andThen(simplePath.cmd())
-        );
-        return routine;
-    }
-
     /**
-     * Follows deploy/choreo/LPath.traj:
-     * (3, 6) --> drive +X 2 m --> stop at (5, 6) --> drive -Y 2 m --> (5, 4).
+     * Resets odometry to the start of the trajectory, then follows it.
+     *
+     * @param trajName trajectory name in Choreo (= .traj file name without the extension)
      */
-    public AutoRoutine lPathAuto() {
-        final AutoRoutine routine = m_factory.newRoutine("LPath Auto");
-        final AutoTrajectory lPath = routine.trajectory("LPath");
+    public AutoRoutine followTrajectory(String trajName) {
+        final AutoRoutine routine = m_factory.newRoutine(trajName);
+        final AutoTrajectory traj = routine.trajectory(trajName);
 
         routine.active().onTrue(
-            lPath.resetOdometry()   // put the robot at the start of the path
-                .andThen(lPath.cmd())
+            traj.resetOdometry()   // put the robot at the start of the trajectory
+                .andThen(traj.cmd())
         );
-
-        // Example of reacting to the trajectory (e.g. run a mechanism when it finishes):
-        // lPath.done().onTrue(someMechanism.doSomethingCmd());
         return routine;
     }
+
+    /*
+     * Example of a custom multi-step routine (uncomment and register it in RobotContainer):
+     *
+     * public AutoRoutine lThenSimple() {
+     *     final AutoRoutine routine = m_factory.newRoutine("L then Simple");
+     *     final AutoTrajectory a = routine.trajectory("LPath");
+     *     final AutoTrajectory b = routine.trajectory("SimplePath");
+     *     routine.active().onTrue(a.resetOdometry().andThen(a.cmd()));
+     *     a.done().onTrue(b.cmd());                     // start b when a ends
+     *     // a.atTime("intake").onTrue(intake.runCmd()); // "intake" = event marker set in Choreo
+     *     return routine;
+     * }
+     */
 }
