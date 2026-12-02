@@ -9,14 +9,22 @@ import static edu.wpi.first.units.Units.*;
 import com.ctre.phoenix6.swerve.SwerveModule.DriveRequestType;
 import com.ctre.phoenix6.swerve.SwerveRequest;
 
+import java.util.Set;
+
 import com.pathplanner.lib.auto.AutoBuilder;
 import com.pathplanner.lib.commands.FollowPathCommand;
+import com.pathplanner.lib.util.PathPlannerLogging;
+
+import choreo.auto.AutoFactory;
+import choreo.auto.AutoRoutine;
 
 import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.wpilibj.smartdashboard.Field2d;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
+import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
@@ -43,17 +51,59 @@ public class RobotContainer {
 
     public final CommandSwerveDrivetrain drivetrain = TunerConstants.createDrivetrain();
 
-    /* Path follower */
+    /* Field view that shows the robot, the active PathPlanner path and the active Choreo trajectory */
+    private final Field2d autoField = new Field2d();
+
+    /* Choreo */
+    private final AutoFactory choreoFactory;
+    private final AutoRoutines choreoRoutines;
+
+    /*
+     * ONE chooser for BOTH libraries. It is pre-filled with every PathPlanner
+     * .auto file in deploy/pathplanner/autos, then the Choreo routines are added
+     * with a "Choreo: " prefix.
+     */
     private final SendableChooser<Command> autoChooser;
 
     public RobotContainer() {
-        autoChooser = AutoBuilder.buildAutoChooser("Tests");
+        /* ---------- PathPlanner (AutoBuilder is configured in CommandSwerveDrivetrain) ---------- */
+        autoChooser = AutoBuilder.buildAutoChooser("Tests"); // default = PathPlanner "Tests" auto
+
+        // Draw the PathPlanner path currently being followed + its target pose on the field
+        PathPlannerLogging.setLogActivePathCallback(poses -> autoField.getObject("PP Path").setPoses(poses));
+        PathPlannerLogging.setLogTargetPoseCallback(pose -> autoField.getObject("PP Target").setPose(pose));
+
+        /* ---------- Choreo ---------- */
+        // The logger draws the Choreo trajectory on the field while it runs and clears it when done
+        choreoFactory = drivetrain.createAutoFactory((traj, isStart) -> {
+            if (isStart) {
+                autoField.getObject("Choreo Traj").setPoses(traj.getPoses());
+            } else {
+                autoField.getObject("Choreo Traj").setPoses();
+            }
+        });
+        choreoRoutines = new AutoRoutines(choreoFactory);
+
+        addChoreoAuto("Choreo: SimplePath", choreoRoutines::simplePathAuto);
+        addChoreoAuto("Choreo: LPath", choreoRoutines::lPathAuto);
+
         SmartDashboard.putData("Auto Mode", autoChooser);
+        SmartDashboard.putData("Auto Field", autoField);
 
         configureBindings();
 
-        // Warmup PathPlanner to avoid Java pauses
+        // Warmup both libraries to avoid Java pauses the first time a path runs
         CommandScheduler.getInstance().schedule(FollowPathCommand.warmupCommand());
+        CommandScheduler.getInstance().schedule(choreoFactory.warmupCmd());
+    }
+
+    /**
+     * Adds a Choreo routine to the shared chooser. The routine is rebuilt every time
+     * auto starts (Commands.defer), so it can be run any number of times without
+     * restarting robot code.
+     */
+    private void addChoreoAuto(String name, java.util.function.Supplier<AutoRoutine> routine) {
+        autoChooser.addOption(name, Commands.defer(() -> routine.get().cmd(), Set.of()).withName(name));
     }
 
     private void configureBindings() {
@@ -97,11 +147,14 @@ public class RobotContainer {
         // Reset the field-centric heading on left bumper press.
         joystick.leftBumper().onTrue(drivetrain.runOnce(drivetrain::seedFieldCentric));
 
-        drivetrain.registerTelemetry(logger::telemeterize);
+        drivetrain.registerTelemetry(state -> {
+            logger.telemeterize(state);
+            autoField.setRobotPose(state.Pose);
+        });
     }
 
     public Command getAutonomousCommand() {
-        /* Run the path selected from the auto chooser */
+        /* Run the auto selected in "Auto Mode" (PathPlanner or Choreo) */
         return autoChooser.getSelected();
     }
 }
