@@ -39,6 +39,7 @@ import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
 
 import frc.robot.generated.TunerConstants;
 import frc.robot.subsystems.CommandSwerveDrivetrain;
+import frc.robot.subsystems.Vision;
 
 public class RobotContainer {
     private double MaxSpeed = 0.2 * TunerConstants.kSpeedAt12Volts.in(MetersPerSecond); // kSpeedAt12Volts desired top speed
@@ -61,6 +62,9 @@ public class RobotContainer {
 
     /* Field view that shows the robot, the active PathPlanner path and the active Choreo trajectory */
     private final Field2d autoField = new Field2d();
+
+    /* Localization: Limelight AprilTag vision -> corrects the drivetrain pose. Draws a "Vision" ghost on the field. */
+    private final Vision vision = new Vision(drivetrain, autoField.getObject("Vision"));
 
     /*
      * The same data as typed Pose2d structs under the "Auto" table. Use these in AdvantageScope:
