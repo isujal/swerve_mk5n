@@ -29,9 +29,9 @@ import frc.robot.subsystems.Shooter;
 public class VisionShootCommand extends Command {
 
     /* Same numbers as your ShootSeq */
-    public static final double ROLLER_SPEED = 175.0;
-    public static final double INDEXER_RPM = 5000.0;
-    public static final double FEEDER_RPM = 4200.0;
+    public static final double ROLLER_SPEED = 0.0;
+    public static final double INDEXER_RPM = 0.0;
+    public static final double FEEDER_RPM = 0.0;
 
     private final Intake intake;
     private final Shooter shooter;

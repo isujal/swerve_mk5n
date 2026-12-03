@@ -27,23 +27,10 @@ import frc.robot.LimelightHelpers;
 import frc.robot.LimelightHelpers.PoseEstimate;
 import frc.robot.LimelightHelpers.RawFiducial;
 
-/**
- * LOCALIZATION = "where is my robot on the field?"
- *
- * The drivetrain already guesses its pose from wheel encoders + gyro (odometry), but that guess
- * slowly drifts. Every loop, this class asks the Limelight "where do the AprilTags say the robot
- * is?" and, if the answer looks trustworthy, hands it to the drivetrain's pose estimator, which
- * blends it with odometry. The blended pose is what PathPlanner, Choreo, Elastic and
- * AdvantageScope all use.
- *
- * Where the tags are on the field comes from the field map (.fmap) uploaded to the Limelight,
- * so changing the fmap on the Limelight changes the answer automatically; no code change needed.
- */
+
 public class Vision extends SubsystemBase {
 
-    /* ======================= SETTINGS YOU MAY CHANGE ======================= */
-
-    /** Limelight name = its hostname in the Limelight web page (yours shows "limelight-centre" in Elastic). */
+    
     private static final String LIMELIGHT = "limelight-centre";
 
     /*
@@ -52,6 +39,7 @@ public class Vision extends SubsystemBase {
      * roll/pitch/yaw in degrees (pitch > 0 = camera tilted UP, yaw > 0 = camera turned LEFT).
      * MEASURE THESE ON YOUR ROBOT. Wrong numbers = wrong pose.
      */
+    
     private static final double CAM_FORWARD_M = 0.30;
     private static final double CAM_SIDE_M = 0.0;
     private static final double CAM_UP_M = 0.25;
