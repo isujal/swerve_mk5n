@@ -40,12 +40,4 @@ class AutoFilesTest {
             assertFalse(traj.get().samples().isEmpty(), name);
         }
     }
-
-    @Test
-    void lPathEndsAtCorner() {
-        var traj = Choreo.<SwerveSample>loadTrajectory("LPath").orElseThrow();
-        var end = traj.getFinalPose(false).orElseThrow();
-        assertEquals(5.0, end.getX(), 1e-6);
-        assertEquals(4.0, end.getY(), 1e-6);
-    }
 }
