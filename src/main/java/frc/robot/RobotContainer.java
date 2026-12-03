@@ -240,7 +240,7 @@ public class RobotContainer {
          *  A             HOLD  X-brake (wheels in an X, hard to push)
          *  Left bumper   PRESS reset field-centric heading (avoid in matches when vision is working)
          *  D-pad right/left    TEST hood angle +/- 0.5 deg (only used when Shot/Tuning Mode is ON)
-         *  Back          PRESS zero the hood (ONLY when the hood is resting on its hard stop)
+         *  Back          PRESS home the hood (robot ENABLED): lowers gently onto the stop, sets 0, goes to home
          *  INTAKE PIVOT: never moved by any button or command (locked in Intake.PIVOT_ENABLED = false)
          * =======================================================================
          * Releasing any HOLD button ends that command, and normal driving comes back by itself
@@ -258,7 +258,7 @@ public class RobotContainer {
         joystick.povRight().onTrue(Commands.runOnce(() -> shotCalc.nudgeTestHood(0.5)));
         joystick.povLeft().onTrue(Commands.runOnce(() -> shotCalc.nudgeTestHood(-0.5)));
 
-        joystick.back().onTrue(hood.runOnce(hood::zeroHere).ignoringDisable(true));
+        joystick.back().onTrue(hood.homeCommand());
 
         // Reset the field-centric heading on left bumper press.
         joystick.leftBumper().onTrue(drivetrain.runOnce(drivetrain::seedFieldCentric));
