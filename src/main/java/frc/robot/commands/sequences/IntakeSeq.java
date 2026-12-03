@@ -6,7 +6,7 @@ import frc.robot.subsystems.Indexer;
 import frc.robot.subsystems.Intake;
 import frc.robot.subsystems.Shooter;
 
-/** INTAKE MODE (your original IntakeSeq): roller on, shooter/feeder off, hood home. The intake PIVOT is never moved. */
+/** INTAKE MODE (your original IntakeSeq): pivot out to 120 deg, roller on, shooter/feeder off, hood home. */
 public class IntakeSeq extends Command {
 
     public static final double ROLLER_SPEED = 175.0;
@@ -29,6 +29,7 @@ public class IntakeSeq extends Command {
         shooter.stop();
         hood.goHome();
         indexer.stopAll();
+        intake.setPivotDeg(Intake.PIVOT_DEPLOY_DEG);
         intake.setRollerSpeed(ROLLER_SPEED);
     }
 

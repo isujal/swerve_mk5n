@@ -15,11 +15,11 @@ import frc.robot.subsystems.Shooter;
 /**
  * SHOOTING MECHANISMS (everything except driving). Runs while the button is held.
  *
- *   initialize : intake roller on, flywheel spins up, feeder OFF (intake PIVOT is never touched)
+ *   initialize : intake pivot to 50 deg + roller on, flywheel spins up, feeder OFF
  *   execute    : hood angle = hoodAngle supplier (vision table, or a fixed angle)
  *                when flywheel at speed AND hood at angle AND robot aimed -> start feeding
  *                (only if feeding is allowed; once feeding starts it keeps feeding)
- *   end        : flywheel off, hood home, feeder off, intake roller keeps running
+ *   end        : flywheel off, hood down, feeder off, intake pivot back out to 120 deg + roller on
  *
  * The SAME class is used for:
  *   - Vision Prep  : hood from vision, allowFeed = false (spin up + aim, no shooting)
@@ -59,6 +59,7 @@ public class VisionShootCommand extends Command {
     @Override
     public void initialize() {
         feeding = false;
+        intake.setPivotDeg(Intake.PIVOT_SHOOT_DEG);
         intake.setRollerSpeed(ROLLER_SPEED);
         shooter.setRPM(ShotCalculator.SHOOTER_RPM);
         indexer.stopAll();
@@ -92,6 +93,7 @@ public class VisionShootCommand extends Command {
         shooter.stop();
         hood.setAngle(5);
         indexer.stopAll();
+        intake.setPivotDeg(Intake.PIVOT_DEPLOY_DEG);
         intake.setRollerSpeed(ROLLER_SPEED);
     }
 

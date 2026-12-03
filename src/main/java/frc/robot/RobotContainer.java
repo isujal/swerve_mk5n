@@ -235,13 +235,13 @@ public class RobotContainer {
          *  Left trigger  HOLD  VISION PREP : face hub + hood tracks distance + flywheel spins (no feeding)
          *  Right trigger HOLD  VISION SHOOT: same as prep, and FEEDS automatically when ready
          *  B             HOLD  MANUAL SHOOT: no vision, hood 20 deg, feeds when flywheel ready (backup)
-         *  Right bumper  PRESS INTAKE mode (roller on)
-         *  Y             PRESS HOME (everything home and off)
+         *  Right bumper  PRESS INTAKE mode (pivot out 120 deg, roller on)
+         *  Y             PRESS HOME (pivot 0 deg, everything off)
+         *  D-pad up/down       intake pivot +/- 2 deg
          *  A             HOLD  X-brake (wheels in an X, hard to push)
          *  Left bumper   PRESS reset field-centric heading (avoid in matches when vision is working)
          *  D-pad right/left    TEST hood angle +/- 0.5 deg (only used when Shot/Tuning Mode is ON)
          *  Back          PRESS home the hood (robot ENABLED): lowers gently onto the stop, sets 0, goes to home
-         *  INTAKE PIVOT: never moved by any button or command (locked in Intake.PIVOT_ENABLED = false)
          * =======================================================================
          * Releasing any HOLD button ends that command, and normal driving comes back by itself
          * (the drivetrain default command), so the teleop flow is never stuck.
@@ -254,6 +254,9 @@ public class RobotContainer {
         joystick.y().onTrue(new InitSeq(intake, shooter, hood, indexer));
 
         joystick.a().whileTrue(drivetrain.applyRequest(() -> brake));
+
+        joystick.povUp().onTrue(Commands.runOnce(() -> intake.nudgePivot(2), intake));
+        joystick.povDown().onTrue(Commands.runOnce(() -> intake.nudgePivot(-2), intake));
 
         joystick.povRight().onTrue(Commands.runOnce(() -> shotCalc.nudgeTestHood(0.5)));
         joystick.povLeft().onTrue(Commands.runOnce(() -> shotCalc.nudgeTestHood(-0.5)));

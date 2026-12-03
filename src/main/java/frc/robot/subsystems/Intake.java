@@ -21,11 +21,15 @@ import frc.robot.RobotHealth;
 public class Intake extends SubsystemBase {
 
     /*
-     * SAFETY LOCK: while this is false the pivot motor is NEVER commanded to move,
-     * no matter which command or button asks. setPivotDeg / nudgePivot simply do nothing.
-     * The pivot motor stays in neutral (Coast). Change to true only when you want the pivot back.
+     * SAFETY LOCK: set to false to make the pivot NEVER move (setPivotDeg / nudgePivot do nothing).
+     * true = pivot works normally (IntakeSeq, InitSeq, shooting commands, D-pad up/down).
      */
-    public static final boolean PIVOT_ENABLED = false;
+    public static final boolean PIVOT_ENABLED = true;
+
+    /* Pivot positions (degrees, 0 = where it sits at power-on). Same values as your original sequences. */
+    public static final double PIVOT_HOME_DEG = 0.0;     // InitSeq (Y)
+    public static final double PIVOT_SHOOT_DEG = 50.0;   // while shooting (LT / RT / B)
+    public static final double PIVOT_DEPLOY_DEG = 120.0; // intake out (RB, and after shooting)
 
     private static final double PIVOT_GEAR_RATIO = 45.9375; // motor rotations per pivot rotation
     public static final double MIN_DEG = 0.0;
