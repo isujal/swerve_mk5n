@@ -94,6 +94,9 @@ public class RobotContainer {
     /* Pose -> distance -> hood angle, and pose -> aim heading. Draws a "Hub" marker on the field. */
     private final ShotCalculator shotCalc = new ShotCalculator(drivetrain, vision, autoField.getObject("Hub"));
 
+    /* Match dashboard data: battery, match time, every motor's current / temperature / connection */
+    private final RobotHealth health = new RobotHealth(drivetrain);
+
     /** Hood angle for the manual (no vision) backup shot = your old ShootSeq value. */
     private static final double MANUAL_HOOD_DEG = 20.0;
 

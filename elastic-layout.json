@@ -3,6 +3,1046 @@
   "grid_size": 128,
   "tabs": [
     {
+      "name": "Competition",
+      "grid_layout": {
+        "layouts": [],
+        "containers": [
+          {
+            "title": "Field",
+            "x": 0.0,
+            "y": 0.0,
+            "width": 1024.0,
+            "height": 512.0,
+            "type": "Field",
+            "properties": {
+              "topic": "/SmartDashboard/Auto Field",
+              "period": 0.06,
+              "field_game": "Rebuilt",
+              "robot_width": 0.81,
+              "robot_length": 0.81,
+              "show_other_objects": true,
+              "show_trajectories": true,
+              "field_rotation": 0.0,
+              "robot_color": 4294198070,
+              "trajectory_color": 4294967295
+            }
+          },
+          {
+            "title": "Match Time",
+            "x": 1024.0,
+            "y": 0.0,
+            "width": 256.0,
+            "height": 128.0,
+            "type": "Match Time",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Match/Time",
+              "time_display_mode": "Minutes and Seconds",
+              "red_start_time": 15,
+              "yellow_start_time": 30
+            }
+          },
+          {
+            "title": "Mode",
+            "x": 1280.0,
+            "y": 0.0,
+            "width": 128.0,
+            "height": 128.0,
+            "type": "Large Text Display",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Match/Mode"
+            }
+          },
+          {
+            "title": "Battery",
+            "x": 1408.0,
+            "y": 0.0,
+            "width": 256.0,
+            "height": 128.0,
+            "type": "Voltage View",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Match/Battery V",
+              "min_value": 10.0,
+              "max_value": 13.0,
+              "divisions": 6,
+              "inverted": false,
+              "orientation": "horizontal"
+            }
+          },
+          {
+            "title": "READY TO SHOOT",
+            "x": 1024.0,
+            "y": 128.0,
+            "width": 256.0,
+            "height": 256.0,
+            "type": "Boolean Box",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Shot/Ready",
+              "true_color": 4283215696,
+              "false_color": 4294198070,
+              "true_icon": "None",
+              "false_icon": "None"
+            }
+          },
+          {
+            "title": "Aimed",
+            "x": 1280.0,
+            "y": 128.0,
+            "width": 128.0,
+            "height": 128.0,
+            "type": "Boolean Box",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Shot/Aimed",
+              "true_color": 4283215696,
+              "false_color": 4294198070,
+              "true_icon": "None",
+              "false_icon": "None"
+            }
+          },
+          {
+            "title": "In Range",
+            "x": 1408.0,
+            "y": 128.0,
+            "width": 128.0,
+            "height": 128.0,
+            "type": "Boolean Box",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Shot/In Range",
+              "true_color": 4283215696,
+              "false_color": 4294198070,
+              "true_icon": "None",
+              "false_icon": "None"
+            }
+          },
+          {
+            "title": "Feeding",
+            "x": 1536.0,
+            "y": 128.0,
+            "width": 128.0,
+            "height": 128.0,
+            "type": "Boolean Box",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Shot/Feeding",
+              "true_color": 4283215696,
+              "false_color": 4294198070,
+              "true_icon": "None",
+              "false_icon": "None"
+            }
+          },
+          {
+            "title": "Flywheel Ready",
+            "x": 1280.0,
+            "y": 256.0,
+            "width": 128.0,
+            "height": 128.0,
+            "type": "Boolean Box",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Shooter/AtSpeed",
+              "true_color": 4283215696,
+              "false_color": 4294198070,
+              "true_icon": "None",
+              "false_icon": "None"
+            }
+          },
+          {
+            "title": "Hood Ready",
+            "x": 1408.0,
+            "y": 256.0,
+            "width": 128.0,
+            "height": 128.0,
+            "type": "Boolean Box",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Hood/AtTarget",
+              "true_color": 4283215696,
+              "false_color": 4294198070,
+              "true_icon": "None",
+              "false_icon": "None"
+            }
+          },
+          {
+            "title": "Vision Used",
+            "x": 1536.0,
+            "y": 256.0,
+            "width": 128.0,
+            "height": 128.0,
+            "type": "Boolean Box",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Localization/Vision Used",
+              "true_color": 4283215696,
+              "false_color": 4294198070,
+              "true_icon": "None",
+              "false_icon": "None"
+            }
+          },
+          {
+            "title": "Hub Distance m",
+            "x": 1024.0,
+            "y": 384.0,
+            "width": 128.0,
+            "height": 128.0,
+            "type": "Text Display",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Shot/Distance m",
+              "show_submit_button": false
+            }
+          },
+          {
+            "title": "Hood Target",
+            "x": 1152.0,
+            "y": 384.0,
+            "width": 128.0,
+            "height": 128.0,
+            "type": "Text Display",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Shot/Hood Target deg",
+              "show_submit_button": false
+            }
+          },
+          {
+            "title": "Hood Actual",
+            "x": 1280.0,
+            "y": 384.0,
+            "width": 128.0,
+            "height": 128.0,
+            "type": "Text Display",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Hood/AngleDeg",
+              "show_submit_button": false
+            }
+          },
+          {
+            "title": "Aim Error deg",
+            "x": 1408.0,
+            "y": 384.0,
+            "width": 128.0,
+            "height": 128.0,
+            "type": "Text Display",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Shot/Aim Error deg",
+              "show_submit_button": false
+            }
+          },
+          {
+            "title": "All CAN OK",
+            "x": 1536.0,
+            "y": 384.0,
+            "width": 128.0,
+            "height": 128.0,
+            "type": "Boolean Box",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Health/All Connected",
+              "true_color": 4283215696,
+              "false_color": 4294198070,
+              "true_icon": "None",
+              "false_icon": "None"
+            }
+          },
+          {
+            "title": "Auto Mode",
+            "x": 0.0,
+            "y": 512.0,
+            "width": 256.0,
+            "height": 128.0,
+            "type": "ComboBox Chooser",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Auto Mode",
+              "sort_options": false
+            }
+          },
+          {
+            "title": "Vision",
+            "x": 256.0,
+            "y": 512.0,
+            "width": 384.0,
+            "height": 128.0,
+            "type": "Large Text Display",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Localization/Status"
+            }
+          },
+          {
+            "title": "Since Vision s",
+            "x": 640.0,
+            "y": 512.0,
+            "width": 128.0,
+            "height": 128.0,
+            "type": "Text Display",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Shot/Seconds Since Vision",
+              "show_submit_button": false
+            }
+          },
+          {
+            "title": "Use Vision",
+            "x": 768.0,
+            "y": 512.0,
+            "width": 128.0,
+            "height": 128.0,
+            "type": "Toggle Switch",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Localization/Use Vision"
+            }
+          },
+          {
+            "title": "BROWNOUT",
+            "x": 896.0,
+            "y": 512.0,
+            "width": 128.0,
+            "height": 128.0,
+            "type": "Boolean Box",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Match/Brownout",
+              "true_color": 4294198070,
+              "false_color": 4283215696,
+              "true_icon": "None",
+              "false_icon": "None"
+            }
+          },
+          {
+            "title": "Flywheel RPM",
+            "x": 0.0,
+            "y": 640.0,
+            "width": 128.0,
+            "height": 128.0,
+            "type": "Text Display",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Shooter/RPM",
+              "show_submit_button": false
+            }
+          },
+          {
+            "title": "Flywheel Target",
+            "x": 128.0,
+            "y": 640.0,
+            "width": 128.0,
+            "height": 128.0,
+            "type": "Text Display",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Shooter/TargetRPM",
+              "show_submit_button": false
+            }
+          },
+          {
+            "title": "Indexer RPM",
+            "x": 256.0,
+            "y": 640.0,
+            "width": 128.0,
+            "height": 128.0,
+            "type": "Text Display",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Indexer/RPM",
+              "show_submit_button": false
+            }
+          },
+          {
+            "title": "Feeder RPM",
+            "x": 384.0,
+            "y": 640.0,
+            "width": 128.0,
+            "height": 128.0,
+            "type": "Text Display",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Feeder/RPM",
+              "show_submit_button": false
+            }
+          },
+          {
+            "title": "Intake RPM",
+            "x": 512.0,
+            "y": 640.0,
+            "width": 128.0,
+            "height": 128.0,
+            "type": "Text Display",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Intake/RollerRPM",
+              "show_submit_button": false
+            }
+          },
+          {
+            "title": "Drive m/s",
+            "x": 640.0,
+            "y": 640.0,
+            "width": 128.0,
+            "height": 128.0,
+            "type": "Text Display",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Match/Drive Speed mps",
+              "show_submit_button": false
+            }
+          },
+          {
+            "title": "CAN rio %",
+            "x": 768.0,
+            "y": 640.0,
+            "width": 128.0,
+            "height": 128.0,
+            "type": "Text Display",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Match/CAN rio %",
+              "show_submit_button": false
+            }
+          },
+          {
+            "title": "CAN drive %",
+            "x": 896.0,
+            "y": 640.0,
+            "width": 128.0,
+            "height": 128.0,
+            "type": "Text Display",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Match/CAN drive %",
+              "show_submit_button": false
+            }
+          },
+          {
+            "title": "Drive A",
+            "x": 0.0,
+            "y": 768.0,
+            "width": 128.0,
+            "height": 128.0,
+            "type": "Text Display",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Health/Total Amps/Drive",
+              "show_submit_button": false
+            }
+          },
+          {
+            "title": "Steer A",
+            "x": 128.0,
+            "y": 768.0,
+            "width": 128.0,
+            "height": 128.0,
+            "type": "Text Display",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Health/Total Amps/Steer",
+              "show_submit_button": false
+            }
+          },
+          {
+            "title": "Shooter A",
+            "x": 256.0,
+            "y": 768.0,
+            "width": 128.0,
+            "height": 128.0,
+            "type": "Text Display",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Health/Total Amps/Shooter",
+              "show_submit_button": false
+            }
+          },
+          {
+            "title": "Hood A",
+            "x": 384.0,
+            "y": 768.0,
+            "width": 128.0,
+            "height": 128.0,
+            "type": "Text Display",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Health/Total Amps/Hood",
+              "show_submit_button": false
+            }
+          },
+          {
+            "title": "Indexer A",
+            "x": 512.0,
+            "y": 768.0,
+            "width": 128.0,
+            "height": 128.0,
+            "type": "Text Display",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Health/Total Amps/Indexer",
+              "show_submit_button": false
+            }
+          },
+          {
+            "title": "Feeder A",
+            "x": 640.0,
+            "y": 768.0,
+            "width": 128.0,
+            "height": 128.0,
+            "type": "Text Display",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Health/Total Amps/Feeder",
+              "show_submit_button": false
+            }
+          },
+          {
+            "title": "Intake A",
+            "x": 768.0,
+            "y": 768.0,
+            "width": 128.0,
+            "height": 128.0,
+            "type": "Text Display",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Health/Total Amps/Intake",
+              "show_submit_button": false
+            }
+          },
+          {
+            "title": "TOTAL A",
+            "x": 896.0,
+            "y": 768.0,
+            "width": 128.0,
+            "height": 128.0,
+            "type": "Text Display",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Health/Total Amps",
+              "show_submit_button": false
+            }
+          },
+          {
+            "title": "limelight-centre",
+            "x": 1024.0,
+            "y": 512.0,
+            "width": 640.0,
+            "height": 384.0,
+            "type": "Camera Stream",
+            "properties": {
+              "topic": "/CameraPublisher/limelight-centre",
+              "period": 0.06
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Robot Health",
+      "grid_layout": {
+        "layouts": [],
+        "containers": [
+          {
+            "title": "FL Drive A",
+            "x": 0.0,
+            "y": 0.0,
+            "width": 128.0,
+            "height": 128.0,
+            "type": "Text Display",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Health/Amps/FL Drive",
+              "show_submit_button": false
+            }
+          },
+          {
+            "title": "FR Drive A",
+            "x": 128.0,
+            "y": 0.0,
+            "width": 128.0,
+            "height": 128.0,
+            "type": "Text Display",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Health/Amps/FR Drive",
+              "show_submit_button": false
+            }
+          },
+          {
+            "title": "BL Drive A",
+            "x": 256.0,
+            "y": 0.0,
+            "width": 128.0,
+            "height": 128.0,
+            "type": "Text Display",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Health/Amps/BL Drive",
+              "show_submit_button": false
+            }
+          },
+          {
+            "title": "BR Drive A",
+            "x": 384.0,
+            "y": 0.0,
+            "width": 128.0,
+            "height": 128.0,
+            "type": "Text Display",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Health/Amps/BR Drive",
+              "show_submit_button": false
+            }
+          },
+          {
+            "title": "FL Steer A",
+            "x": 512.0,
+            "y": 0.0,
+            "width": 128.0,
+            "height": 128.0,
+            "type": "Text Display",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Health/Amps/FL Steer",
+              "show_submit_button": false
+            }
+          },
+          {
+            "title": "FR Steer A",
+            "x": 640.0,
+            "y": 0.0,
+            "width": 128.0,
+            "height": 128.0,
+            "type": "Text Display",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Health/Amps/FR Steer",
+              "show_submit_button": false
+            }
+          },
+          {
+            "title": "BL Steer A",
+            "x": 768.0,
+            "y": 0.0,
+            "width": 128.0,
+            "height": 128.0,
+            "type": "Text Display",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Health/Amps/BL Steer",
+              "show_submit_button": false
+            }
+          },
+          {
+            "title": "BR Steer A",
+            "x": 896.0,
+            "y": 0.0,
+            "width": 128.0,
+            "height": 128.0,
+            "type": "Text Display",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Health/Amps/BR Steer",
+              "show_submit_button": false
+            }
+          },
+          {
+            "title": "All CAN OK",
+            "x": 1024.0,
+            "y": 0.0,
+            "width": 128.0,
+            "height": 128.0,
+            "type": "Boolean Box",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Health/All Connected",
+              "true_color": 4283215696,
+              "false_color": 4294198070,
+              "true_icon": "None",
+              "false_icon": "None"
+            }
+          },
+          {
+            "title": "Disconnected",
+            "x": 1152.0,
+            "y": 0.0,
+            "width": 512.0,
+            "height": 128.0,
+            "type": "Large Text Display",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Health/Disconnected"
+            }
+          },
+          {
+            "title": "Shooter RU A",
+            "x": 0.0,
+            "y": 128.0,
+            "width": 128.0,
+            "height": 128.0,
+            "type": "Text Display",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Health/Amps/Shooter RU",
+              "show_submit_button": false
+            }
+          },
+          {
+            "title": "Shooter RD A",
+            "x": 128.0,
+            "y": 128.0,
+            "width": 128.0,
+            "height": 128.0,
+            "type": "Text Display",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Health/Amps/Shooter RD",
+              "show_submit_button": false
+            }
+          },
+          {
+            "title": "Shooter LU A",
+            "x": 256.0,
+            "y": 128.0,
+            "width": 128.0,
+            "height": 128.0,
+            "type": "Text Display",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Health/Amps/Shooter LU",
+              "show_submit_button": false
+            }
+          },
+          {
+            "title": "Shooter LD A",
+            "x": 384.0,
+            "y": 128.0,
+            "width": 128.0,
+            "height": 128.0,
+            "type": "Text Display",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Health/Amps/Shooter LD",
+              "show_submit_button": false
+            }
+          },
+          {
+            "title": "Hood A",
+            "x": 512.0,
+            "y": 128.0,
+            "width": 128.0,
+            "height": 128.0,
+            "type": "Text Display",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Health/Amps/Hood",
+              "show_submit_button": false
+            }
+          },
+          {
+            "title": "Indexer A",
+            "x": 640.0,
+            "y": 128.0,
+            "width": 128.0,
+            "height": 128.0,
+            "type": "Text Display",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Health/Amps/Indexer",
+              "show_submit_button": false
+            }
+          },
+          {
+            "title": "Feeder L A",
+            "x": 768.0,
+            "y": 128.0,
+            "width": 128.0,
+            "height": 128.0,
+            "type": "Text Display",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Health/Amps/Feeder L",
+              "show_submit_button": false
+            }
+          },
+          {
+            "title": "Feeder R A",
+            "x": 896.0,
+            "y": 128.0,
+            "width": 128.0,
+            "height": 128.0,
+            "type": "Text Display",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Health/Amps/Feeder R",
+              "show_submit_button": false
+            }
+          },
+          {
+            "title": "Intake Roller A",
+            "x": 1024.0,
+            "y": 128.0,
+            "width": 128.0,
+            "height": 128.0,
+            "type": "Text Display",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Health/Amps/Intake Roller",
+              "show_submit_button": false
+            }
+          },
+          {
+            "title": "Intake Pivot A",
+            "x": 1152.0,
+            "y": 128.0,
+            "width": 128.0,
+            "height": 128.0,
+            "type": "Text Display",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Health/Amps/Intake Pivot",
+              "show_submit_button": false
+            }
+          },
+          {
+            "title": "Hottest Motor",
+            "x": 1280.0,
+            "y": 128.0,
+            "width": 384.0,
+            "height": 128.0,
+            "type": "Large Text Display",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Health/Hottest"
+            }
+          },
+          {
+            "title": "Drive Temp C",
+            "x": 0.0,
+            "y": 256.0,
+            "width": 128.0,
+            "height": 128.0,
+            "type": "Text Display",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Health/Temp/Drive",
+              "show_submit_button": false
+            }
+          },
+          {
+            "title": "Steer Temp C",
+            "x": 128.0,
+            "y": 256.0,
+            "width": 128.0,
+            "height": 128.0,
+            "type": "Text Display",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Health/Temp/Steer",
+              "show_submit_button": false
+            }
+          },
+          {
+            "title": "Shooter Temp C",
+            "x": 256.0,
+            "y": 256.0,
+            "width": 128.0,
+            "height": 128.0,
+            "type": "Text Display",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Health/Temp/Shooter",
+              "show_submit_button": false
+            }
+          },
+          {
+            "title": "Hood Temp C",
+            "x": 384.0,
+            "y": 256.0,
+            "width": 128.0,
+            "height": 128.0,
+            "type": "Text Display",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Health/Temp/Hood",
+              "show_submit_button": false
+            }
+          },
+          {
+            "title": "Indexer Temp C",
+            "x": 512.0,
+            "y": 256.0,
+            "width": 128.0,
+            "height": 128.0,
+            "type": "Text Display",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Health/Temp/Indexer",
+              "show_submit_button": false
+            }
+          },
+          {
+            "title": "Feeder Temp C",
+            "x": 640.0,
+            "y": 256.0,
+            "width": 128.0,
+            "height": 128.0,
+            "type": "Text Display",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Health/Temp/Feeder",
+              "show_submit_button": false
+            }
+          },
+          {
+            "title": "Intake Temp C",
+            "x": 768.0,
+            "y": 256.0,
+            "width": 128.0,
+            "height": 128.0,
+            "type": "Text Display",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Health/Temp/Intake",
+              "show_submit_button": false
+            }
+          },
+          {
+            "title": "Battery V",
+            "x": 896.0,
+            "y": 256.0,
+            "width": 128.0,
+            "height": 128.0,
+            "type": "Text Display",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Match/Battery V",
+              "show_submit_button": false
+            }
+          },
+          {
+            "title": "BROWNOUT",
+            "x": 1024.0,
+            "y": 256.0,
+            "width": 128.0,
+            "height": 128.0,
+            "type": "Boolean Box",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Match/Brownout",
+              "true_color": 4294198070,
+              "false_color": 4283215696,
+              "true_icon": "None",
+              "false_icon": "None"
+            }
+          },
+          {
+            "title": "CAN rio %",
+            "x": 1152.0,
+            "y": 256.0,
+            "width": 128.0,
+            "height": 128.0,
+            "type": "Text Display",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Match/CAN rio %",
+              "show_submit_button": false
+            }
+          },
+          {
+            "title": "CAN drive %",
+            "x": 1280.0,
+            "y": 256.0,
+            "width": 128.0,
+            "height": 128.0,
+            "type": "Text Display",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Match/CAN drive %",
+              "show_submit_button": false
+            }
+          },
+          {
+            "title": "Pivot Enabled",
+            "x": 1408.0,
+            "y": 256.0,
+            "width": 128.0,
+            "height": 128.0,
+            "type": "Boolean Box",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Intake/PivotEnabled",
+              "true_color": 4294198070,
+              "false_color": 4283215696,
+              "true_icon": "None",
+              "false_icon": "None"
+            }
+          },
+          {
+            "title": "Pivot deg",
+            "x": 1536.0,
+            "y": 256.0,
+            "width": 128.0,
+            "height": 128.0,
+            "type": "Text Display",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Intake/PivotDeg",
+              "show_submit_button": false
+            }
+          },
+          {
+            "title": "Battery Voltage",
+            "x": 0.0,
+            "y": 384.0,
+            "width": 512.0,
+            "height": 384.0,
+            "type": "Graph",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Match/Battery V",
+              "time_displayed": 30.0,
+              "color": 4294940672,
+              "line_width": 2.0
+            }
+          },
+          {
+            "title": "Total Current (A)",
+            "x": 512.0,
+            "y": 384.0,
+            "width": 512.0,
+            "height": 384.0,
+            "type": "Graph",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Health/Total Amps",
+              "time_displayed": 30.0,
+              "color": 4294198070,
+              "line_width": 2.0
+            }
+          },
+          {
+            "title": "Flywheel RPM",
+            "x": 1024.0,
+            "y": 384.0,
+            "width": 640.0,
+            "height": 384.0,
+            "type": "Graph",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Shooter/RPM",
+              "time_displayed": 30.0,
+              "color": 4278238420,
+              "line_width": 2.0
+            }
+          }
+        ]
+      }
+    },
+    {
       "name": "Motor QC",
       "grid_layout": {
         "layouts": [],

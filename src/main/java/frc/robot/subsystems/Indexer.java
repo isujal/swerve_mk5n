@@ -11,6 +11,7 @@ import com.ctre.phoenix6.signals.NeutralModeValue;
 
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import frc.robot.RobotHealth;
 
 /**
  * INDEXER (TalonFX 10) moves game pieces toward the shooter.
@@ -44,6 +45,10 @@ public class Indexer extends SubsystemBase {
         indexer.getConfigurator().apply(cfg, 0.050);
         leftFeeder.getConfigurator().apply(cfg, 0.050);
         rightFeeder.setControl(new Follower(leftFeeder.getDeviceID(), MotorAlignmentValue.Opposed));
+
+        RobotHealth.addMotor("Indexer", "Indexer", indexer);
+        RobotHealth.addMotor("Feeder", "Feeder L", leftFeeder);
+        RobotHealth.addMotor("Feeder", "Feeder R", rightFeeder);
     }
 
     public void setIndexerRPM(double rpm) {

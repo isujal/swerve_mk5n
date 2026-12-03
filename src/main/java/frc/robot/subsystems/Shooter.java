@@ -11,6 +11,7 @@ import com.ctre.phoenix6.signals.NeutralModeValue;
 
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import frc.robot.RobotHealth;
 
 /**
  * The FLYWHEEL: 4 TalonFX on the roboRIO CAN bus.
@@ -57,6 +58,11 @@ public class Shooter extends SubsystemBase {
         leftUp.setControl(new Follower(rightUp.getDeviceID(), MotorAlignmentValue.Opposed));
         leftDown.setControl(new Follower(rightUp.getDeviceID(), MotorAlignmentValue.Opposed));
         rightDown.setControl(new Follower(rightUp.getDeviceID(), MotorAlignmentValue.Aligned));
+
+        RobotHealth.addMotor("Shooter", "Shooter RU", rightUp);
+        RobotHealth.addMotor("Shooter", "Shooter RD", rightDown);
+        RobotHealth.addMotor("Shooter", "Shooter LU", leftUp);
+        RobotHealth.addMotor("Shooter", "Shooter LD", leftDown);
     }
 
     public void setRPM(double rpm) {

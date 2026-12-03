@@ -13,6 +13,7 @@ import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import frc.robot.RobotHealth;
 
 /**
  * The shooter HOOD: one Kraken/Falcon (TalonFX 52, roboRIO CAN bus) that tilts the hood.
@@ -61,6 +62,7 @@ public class Hood extends SubsystemBase {
         cfg.CurrentLimits.StatorCurrentLimitEnable = true;
 
         motor.getConfigurator().apply(cfg, 0.050);
+        RobotHealth.addMotor("Hood", "Hood", motor);
     }
 
     /** Move the hood to an angle (degrees). Always clamped to MIN_DEG..MAX_DEG. */

@@ -11,6 +11,7 @@ import com.ctre.phoenix6.signals.NeutralModeValue;
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import frc.robot.RobotHealth;
 
 /**
  * INTAKE: ROLLER (TalonFX 11) grabs game pieces, PIVOT (TalonFX 12) swings the intake out/in.
@@ -63,6 +64,9 @@ public class Intake extends SubsystemBase {
         pivot.getConfigurator().apply(pivotCfg, 0.050);
 
         pivot.setPosition(0);
+
+        RobotHealth.addMotor("Intake", "Intake Roller", roller);
+        RobotHealth.addMotor("Intake", "Intake Pivot", pivot);
     }
 
     public void setPivotDeg(double deg) {
