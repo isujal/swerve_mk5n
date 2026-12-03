@@ -19,6 +19,13 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
  */
 public class Intake extends SubsystemBase {
 
+    /*
+     * SAFETY LOCK: while this is false the pivot motor is NEVER commanded to move,
+     * no matter which command or button asks. setPivotDeg / nudgePivot simply do nothing.
+     * The pivot motor stays in neutral (Coast). Change to true only when you want the pivot back.
+     */
+    public static final boolean PIVOT_ENABLED = false;
+
     private static final double PIVOT_GEAR_RATIO = 45.9375; // motor rotations per pivot rotation
     public static final double MIN_DEG = 0.0;
     public static final double MAX_DEG = 135.0;
@@ -59,6 +66,9 @@ public class Intake extends SubsystemBase {
     }
 
     public void setPivotDeg(double deg) {
+        if (!PIVOT_ENABLED) {
+            return; // locked: never move the pivot
+        }
         pivotTargetDeg = MathUtil.clamp(deg, MIN_DEG, MAX_DEG);
         pivot.setControl(pivotRequest.withPosition(pivotTargetDeg * PIVOT_GEAR_RATIO / 360.0));
     }
@@ -85,6 +95,7 @@ public class Intake extends SubsystemBase {
 
     @Override
     public void periodic() {
+        SmartDashboard.putBoolean("Intake/PivotEnabled", PIVOT_ENABLED);
         SmartDashboard.putNumber("Intake/PivotDeg", getPivotDeg());
         SmartDashboard.putNumber("Intake/PivotTargetDeg", pivotTargetDeg);
         SmartDashboard.putNumber("Intake/RollerRPM", roller.getVelocity().getValueAsDouble() * 60.0);

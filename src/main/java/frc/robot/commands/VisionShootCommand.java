@@ -6,7 +6,6 @@ import java.util.function.DoubleSupplier;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 
-import frc.robot.commands.sequences.IntakeSeq;
 import frc.robot.shooting.ShotCalculator;
 import frc.robot.subsystems.Hood;
 import frc.robot.subsystems.Indexer;
@@ -16,11 +15,11 @@ import frc.robot.subsystems.Shooter;
 /**
  * SHOOTING MECHANISMS (everything except driving). Runs while the button is held.
  *
- *   initialize : intake to shooting position, flywheel spins up, feeder OFF
+ *   initialize : intake roller on, flywheel spins up, feeder OFF (intake PIVOT is never touched)
  *   execute    : hood angle = hoodAngle supplier (vision table, or a fixed angle)
  *                when flywheel at speed AND hood at angle AND robot aimed -> start feeding
  *                (only if feeding is allowed; once feeding starts it keeps feeding)
- *   end        : same as your ShootSeq end: flywheel off, hood home, intake back out
+ *   end        : flywheel off, hood home, feeder off, intake roller keeps running
  *
  * The SAME class is used for:
  *   - Vision Prep  : hood from vision, allowFeed = false (spin up + aim, no shooting)
@@ -30,7 +29,6 @@ import frc.robot.subsystems.Shooter;
 public class VisionShootCommand extends Command {
 
     /* Same numbers as your ShootSeq */
-    public static final double PIVOT_SHOOT_DEG = 50.0;
     public static final double ROLLER_SPEED = 175.0;
     public static final double INDEXER_RPM = 5000.0;
     public static final double FEEDER_RPM = 4200.0;
@@ -61,7 +59,6 @@ public class VisionShootCommand extends Command {
     @Override
     public void initialize() {
         feeding = false;
-        intake.setPivotDeg(PIVOT_SHOOT_DEG);
         intake.setRollerSpeed(ROLLER_SPEED);
         shooter.setRPM(ShotCalculator.SHOOTER_RPM);
         indexer.stopAll();
@@ -95,7 +92,6 @@ public class VisionShootCommand extends Command {
         shooter.stop();
         hood.goHome();
         indexer.stopAll();
-        intake.setPivotDeg(IntakeSeq.PIVOT_DEPLOY_DEG);
         intake.setRollerSpeed(ROLLER_SPEED);
     }
 

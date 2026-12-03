@@ -6,10 +6,8 @@ import frc.robot.subsystems.Indexer;
 import frc.robot.subsystems.Intake;
 import frc.robot.subsystems.Shooter;
 
-/** HOME (your original InitSeq): everything home and off. Finishes immediately. */
+/** HOME (your original InitSeq): everything off, hood home. Finishes immediately. The intake PIVOT is never moved. */
 public class InitSeq extends Command {
-
-    public static final double PIVOT_HOME_DEG = 0.0;
 
     private final Intake intake;
     private final Shooter shooter;
@@ -26,7 +24,6 @@ public class InitSeq extends Command {
 
     @Override
     public void initialize() {
-        intake.setPivotDeg(PIVOT_HOME_DEG);
         intake.stopRoller();
         shooter.stop();
         hood.goHome();
