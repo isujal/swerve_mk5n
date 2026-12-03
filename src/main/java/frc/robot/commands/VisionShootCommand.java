@@ -90,7 +90,7 @@ public class VisionShootCommand extends Command {
         SmartDashboard.putBoolean("Shot/Feeding", false);
 
         shooter.stop();
-        hood.goHome();
+        hood.setAngle(5);
         indexer.stopAll();
         intake.setRollerSpeed(ROLLER_SPEED);
     }
