@@ -42,7 +42,7 @@ public class Vision extends SubsystemBase {
     /* ======================= SETTINGS YOU MAY CHANGE ======================= */
 
     /** Limelight name. "limelight" unless you renamed it in the Limelight web page. */
-    private static final String LIMELIGHT = "limelight";
+    private static final String LIMELIGHT = "limelight-centre";
 
     /*
      * Where the camera lens is on the robot, measured from the CENTER of the robot on the FLOOR.
@@ -54,7 +54,7 @@ public class Vision extends SubsystemBase {
     private static final double CAM_SIDE_M = 0.0;
     private static final double CAM_UP_M = 0.25;
     private static final double CAM_ROLL_DEG = 0.0;
-    private static final double CAM_PITCH_DEG = 20.0;
+    private static final double CAM_PITCH_DEG = 0.0;
     private static final double CAM_YAW_DEG = 0.0;
 
     /** Ignore tags farther than this (far tags = noisy pose). */
