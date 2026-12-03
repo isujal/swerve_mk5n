@@ -8,12 +8,14 @@ import static edu.wpi.first.units.Units.*;
 
 import com.ctre.phoenix6.swerve.SwerveModule.DriveRequestType;
 import com.ctre.phoenix6.swerve.SwerveRequest;
+import com.ctre.phoenix6.swerve.SwerveRequest.TargetDirectionPerspectiveValue;
 
 import java.util.List;
 import java.util.Set;
 import java.util.function.Supplier;
 
 import com.pathplanner.lib.auto.AutoBuilder;
+import com.pathplanner.lib.auto.NamedCommands;
 import com.pathplanner.lib.commands.FollowPathCommand;
 import com.pathplanner.lib.commands.PathPlannerAuto;
 import com.pathplanner.lib.util.PathPlannerLogging;
@@ -35,10 +37,16 @@ import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
-import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
-
+import frc.robot.commands.VisionShootCommand;
+import frc.robot.commands.sequences.InitSeq;
+import frc.robot.commands.sequences.IntakeSeq;
 import frc.robot.generated.TunerConstants;
+import frc.robot.shooting.ShotCalculator;
 import frc.robot.subsystems.CommandSwerveDrivetrain;
+import frc.robot.subsystems.Hood;
+import frc.robot.subsystems.Indexer;
+import frc.robot.subsystems.Intake;
+import frc.robot.subsystems.Shooter;
 import frc.robot.subsystems.Vision;
 
 public class RobotContainer {
@@ -50,8 +58,19 @@ public class RobotContainer {
             .withDeadband(MaxSpeed * 0.1).withRotationalDeadband(MaxAngularRate * 0.1) // Add a 10% deadband
             .withDriveRequestType(DriveRequestType.OpenLoopVoltage); // Use open-loop control for drive motors
     private final SwerveRequest.SwerveDriveBrake brake = new SwerveRequest.SwerveDriveBrake();
-    private final SwerveRequest.PointWheelsAt point = new SwerveRequest.PointWheelsAt();
-    private final SwerveRequest.RobotCentric forwardStraight = new SwerveRequest.RobotCentric()
+
+    /*
+     * AIM DRIVE: the driver still moves with the left stick, but the robot ROTATES BY ITSELF
+     * to face the hub. TargetDirection is a FIELD angle (BlueAlliance perspective), while the
+     * stick stays driver-relative, so it works the same on red and blue.
+     */
+    private static final double AIM_KP = 5.0;                 // heading P gain (rad/s per rad of error)
+    private static final double AIM_MAX_TURN_RAD_PER_SEC = 2.0;
+    private final SwerveRequest.FieldCentricFacingAngle aimDrive = new SwerveRequest.FieldCentricFacingAngle()
+            .withTargetDirectionPerspective(TargetDirectionPerspectiveValue.BlueAlliance)
+            .withHeadingPID(AIM_KP, 0, 0)
+            .withMaxAbsRotationalRate(AIM_MAX_TURN_RAD_PER_SEC)
+            .withDeadband(MaxSpeed * 0.1)
             .withDriveRequestType(DriveRequestType.OpenLoopVoltage);
 
     private final Telemetry logger = new Telemetry(MaxSpeed);
@@ -65,6 +84,18 @@ public class RobotContainer {
 
     /* Localization: Limelight AprilTag vision -> corrects the drivetrain pose. Draws a "Vision" ghost on the field. */
     private final Vision vision = new Vision(drivetrain, autoField.getObject("Vision"));
+
+    /* Mechanisms (hardware from your shooter robot code) */
+    private final Intake intake = new Intake();
+    private final Shooter shooter = new Shooter();
+    private final Hood hood = new Hood();
+    private final Indexer indexer = new Indexer();
+
+    /* Pose -> distance -> hood angle, and pose -> aim heading. Draws a "Hub" marker on the field. */
+    private final ShotCalculator shotCalc = new ShotCalculator(drivetrain, vision, autoField.getObject("Hub"));
+
+    /** Hood angle for the manual (no vision) backup shot = your old ShootSeq value. */
+    private static final double MANUAL_HOOD_DEG = 20.0;
 
     /*
      * The same data as typed Pose2d structs under the "Auto" table. Use these in AdvantageScope:
@@ -114,6 +145,10 @@ public class RobotContainer {
             }
         });
         choreoRoutines = new AutoRoutines(choreoFactory);
+
+        // PathPlanner named commands MUST be registered before the autos are loaded (buildAutoChooser).
+        // In the PathPlanner GUI add a "Named Command" block called VisionShoot.
+        NamedCommands.registerCommand("VisionShoot", visionShoot().withTimeout(3.0));
 
         buildAutoChooser();
 
@@ -191,32 +226,79 @@ public class RobotContainer {
             drivetrain.applyRequest(() -> idle).ignoringDisable(true)
         );
 
+        /*
+         * ===================== DRIVER CONTROLLER (port 0) =====================
+         *  Left stick        drive (field-centric)            | Right stick X  rotate
+         *  Left trigger  HOLD  VISION PREP : face hub + hood tracks distance + flywheel spins (no feeding)
+         *  Right trigger HOLD  VISION SHOOT: same as prep, and FEEDS automatically when ready
+         *  B             HOLD  MANUAL SHOOT: no vision, hood 20 deg, feeds when flywheel ready (backup)
+         *  Right bumper  PRESS INTAKE mode (pivot out, roller on)
+         *  Y             PRESS HOME (everything home and off)
+         *  A             HOLD  X-brake (wheels in an X, hard to push)
+         *  Left bumper   PRESS reset field-centric heading (avoid in matches when vision is working)
+         *  D-pad up/down       intake pivot +/- 2 deg
+         *  D-pad right/left    TEST hood angle +/- 0.5 deg (only used when Shot/Tuning Mode is ON)
+         *  Back          PRESS zero the hood (ONLY when the hood is resting on its hard stop)
+         * =======================================================================
+         * Releasing any HOLD button ends that command, and normal driving comes back by itself
+         * (the drivetrain default command), so the teleop flow is never stuck.
+         */
+        joystick.leftTrigger().whileTrue(visionPrep());
+        joystick.rightTrigger().whileTrue(visionShoot());
+        joystick.b().whileTrue(manualShoot());
+
+        joystick.rightBumper().onTrue(new IntakeSeq(intake, shooter, hood, indexer));
+        joystick.y().onTrue(new InitSeq(intake, shooter, hood, indexer));
+
         joystick.a().whileTrue(drivetrain.applyRequest(() -> brake));
-        joystick.b().whileTrue(drivetrain.applyRequest(() ->
-            point.withModuleDirection(new Rotation2d(-joystick.getLeftY(), -joystick.getLeftX()))
-        ));
 
-        joystick.povUp().whileTrue(drivetrain.applyRequest(() ->
-            forwardStraight.withVelocityX(0.5).withVelocityY(0))
-        );
-        joystick.povDown().whileTrue(drivetrain.applyRequest(() ->
-            forwardStraight.withVelocityX(-0.5).withVelocityY(0))
-        );
+        joystick.povUp().onTrue(Commands.runOnce(() -> intake.nudgePivot(2), intake));
+        joystick.povDown().onTrue(Commands.runOnce(() -> intake.nudgePivot(-2), intake));
 
-        // Run SysId routines when holding back/start and X/Y.
-        // Note that each routine should be run exactly once in a single log.
-        joystick.back().and(joystick.y()).whileTrue(drivetrain.sysIdDynamic(Direction.kForward));
-        joystick.back().and(joystick.x()).whileTrue(drivetrain.sysIdDynamic(Direction.kReverse));
-        joystick.start().and(joystick.y()).whileTrue(drivetrain.sysIdQuasistatic(Direction.kForward));
-        joystick.start().and(joystick.x()).whileTrue(drivetrain.sysIdQuasistatic(Direction.kReverse));
+        joystick.povRight().onTrue(Commands.runOnce(() -> shotCalc.nudgeTestHood(0.5)));
+        joystick.povLeft().onTrue(Commands.runOnce(() -> shotCalc.nudgeTestHood(-0.5)));
+
+        joystick.back().onTrue(hood.runOnce(hood::zeroHere).ignoringDisable(true));
 
         // Reset the field-centric heading on left bumper press.
         joystick.leftBumper().onTrue(drivetrain.runOnce(drivetrain::seedFieldCentric));
+
+        // SysId (drivetrain characterization) bindings were removed here to free Back/Start.
+        // To run SysId again, see the pp_choreo branch RobotContainer.
 
         drivetrain.registerTelemetry(state -> {
             logger.telemeterize(state);
             autoField.setRobotPose(state.Pose);
         });
+    }
+
+    /* ===================== SHOOTING COMMANDS ===================== */
+
+    /** Drive with the left stick while the robot automatically turns to face our hub. */
+    private Command aimAtHub() {
+        return drivetrain.applyRequest(() -> aimDrive
+            .withVelocityX(-joystick.getLeftY() * MaxSpeed)
+            .withVelocityY(-joystick.getLeftX() * MaxSpeed)
+            .withTargetDirection(shotCalc.getAimHeading())
+        ).withName("Aim At Hub");
+    }
+
+    /** Aim + hood from vision + flywheel, NO feeding. */
+    private Command visionPrep() {
+        return aimAtHub().alongWith(new VisionShootCommand(intake, shooter, hood, indexer,
+            shotCalc::getHoodTargetDeg, shotCalc::isAimed, false)).withName("Vision Prep");
+    }
+
+    /** Aim + hood from vision + flywheel, feeds automatically when everything is ready. */
+    private Command visionShoot() {
+        return aimAtHub().alongWith(new VisionShootCommand(intake, shooter, hood, indexer,
+            shotCalc::getHoodTargetDeg, shotCalc::isAimed, true)).withName("Vision Shoot");
+    }
+
+    /** Backup without vision: fixed hood angle, driver aims by hand, feeds when flywheel ready. */
+    private Command manualShoot() {
+        return new VisionShootCommand(intake, shooter, hood, indexer,
+            () -> MANUAL_HOOD_DEG, () -> true, true).withName("Manual Shoot");
     }
 
     public Command getAutonomousCommand() {

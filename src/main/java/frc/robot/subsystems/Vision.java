@@ -17,6 +17,8 @@ import edu.wpi.first.networktables.StructArrayPublisher;
 import edu.wpi.first.networktables.StructPublisher;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.RobotBase;
+import edu.wpi.first.wpilibj.RobotController;
+import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj.smartdashboard.FieldObject2d;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
@@ -41,8 +43,8 @@ public class Vision extends SubsystemBase {
 
     /* ======================= SETTINGS YOU MAY CHANGE ======================= */
 
-    /** Limelight name. "limelight" unless you renamed it in the Limelight web page. */
-    private static final String LIMELIGHT = "limelight";
+    /** Limelight name = its hostname in the Limelight web page (yours shows "limelight-centre" in Elastic). */
+    private static final String LIMELIGHT = "limelight-centre";
 
     /*
      * Where the camera lens is on the robot, measured from the CENTER of the robot on the FLOOR.
@@ -74,6 +76,7 @@ public class Vision extends SubsystemBase {
 
     private final CommandSwerveDrivetrain drivetrain;
     private final FieldObject2d visionGhost; // "Vision" robot drawn on the Field2d (Elastic)
+    private double lastUsedTime = -1;        // when vision last corrected the pose (FPGA seconds)
 
     /* Typed poses for AdvantageScope (2D/3D field) */
     private final NetworkTableInstance nt = NetworkTableInstance.getDefault();
@@ -95,9 +98,11 @@ public class Vision extends SubsystemBase {
 
         // Show the Limelight video in Elastic (Camera Stream widget -> /CameraPublisher/limelight).
         if (RobotBase.isReal()) {
+            int team = RobotController.getTeamNumber();   // e.g. 9609 -> static IP 10.96.9.11
+            String staticIp = "10." + (team / 100) + "." + (team % 100) + ".11";
             CameraServer.addCamera(new HttpCamera(LIMELIGHT, new String[] {
-                "http://10.77.62.11:5800/stream.mjpg",   // static IP 10.TE.AM.11 for team 7762
-                "http://limelight.local:5800/stream.mjpg"
+                "http://" + staticIp + ":5800/stream.mjpg",
+                "http://" + LIMELIGHT + ".local:5800/stream.mjpg"
             }, HttpCameraKind.kMJPGStreamer));
         }
     }
@@ -135,6 +140,7 @@ public class Vision extends SubsystemBase {
             double headingStdDev = useMegaTag1 ? xyStdDev : 9999999;
             drivetrain.addVisionMeasurement(estimate.pose, estimate.timestampSeconds,
                 VecBuilder.fill(xyStdDev, xyStdDev, headingStdDev));
+            lastUsedTime = Timer.getFPGATimestamp();
         }
 
         // STEP 5: show everything on the dashboards.
@@ -142,6 +148,11 @@ public class Vision extends SubsystemBase {
             : !useVision ? "Vision OFF (dashboard toggle)"
             : "Using " + estimate.tagCount + " tag(s)";
         publish(estimate, useMegaTag1, accepted, status, xyStdDev);
+    }
+
+    /** Seconds since vision last corrected the pose (999 = never). Big number = pose is odometry-only. */
+    public double getSecondsSinceVisionUsed() {
+        return lastUsedTime < 0 ? 999 : Timer.getFPGATimestamp() - lastUsedTime;
     }
 
     /** Returns why the estimate should be ignored, or null if it looks good. */
