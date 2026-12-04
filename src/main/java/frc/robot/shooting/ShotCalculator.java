@@ -70,7 +70,7 @@ public class ShotCalculator extends SubsystemBase {
     /* ======================================================================= */
 
     private static final AprilTagFieldLayout FIELD =
-        AprilTagFieldLayout.loadField(AprilTagFields.k2026RebuiltWelded);
+        AprilTagFieldLayout.loadField(AprilTagFields.k2026RebuiltAndymark);
 
     /** Hub centers in field coordinates (blue origin). Blue ≈ (4.63, 4.03), red ≈ (11.92, 4.03). */
     public static final Translation2d BLUE_HUB = centerOfTags(BLUE_HUB_TAG_IDS);
