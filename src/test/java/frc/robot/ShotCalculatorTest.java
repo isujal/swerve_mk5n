@@ -13,10 +13,14 @@ class ShotCalculatorTest {
 
     @Test
     void hubCentersMatchTheFieldMap() {
-        assertEquals(4.626, ShotCalculator.BLUE_HUB.getX(), 0.01);
-        assertEquals(4.035, ShotCalculator.BLUE_HUB.getY(), 0.01);
-        assertEquals(11.915, ShotCalculator.RED_HUB.getX(), 0.01);
-        assertEquals(4.035, ShotCalculator.RED_HUB.getY(), 0.01);
+        // Hub centers on both 2026 field versions are within ~2 cm of these (AndyMark: 4.612/4.021)
+        assertEquals(4.62, ShotCalculator.BLUE_HUB.getX(), 0.03);
+        assertEquals(4.03, ShotCalculator.BLUE_HUB.getY(), 0.03);
+        assertEquals(11.91, ShotCalculator.RED_HUB.getX(), 0.03);
+        assertEquals(4.03, ShotCalculator.RED_HUB.getY(), 0.03);
+        // The two hubs are mirror images about the field center
+        double fieldLength = frc.robot.FieldConstants.LAYOUT.getFieldLength();
+        assertEquals(fieldLength, ShotCalculator.BLUE_HUB.getX() + ShotCalculator.RED_HUB.getX(), 0.01);
     }
 
     @Test

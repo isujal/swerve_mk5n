@@ -1,7 +1,6 @@
 package frc.robot.shooting;
 
 import edu.wpi.first.apriltag.AprilTagFieldLayout;
-import edu.wpi.first.apriltag.AprilTagFields;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Translation2d;
@@ -14,6 +13,7 @@ import edu.wpi.first.wpilibj.smartdashboard.FieldObject2d;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
+import frc.robot.FieldConstants;
 import frc.robot.subsystems.CommandSwerveDrivetrain;
 import frc.robot.subsystems.Vision;
 
@@ -69,10 +69,10 @@ public class ShotCalculator extends SubsystemBase {
 
     /* ======================================================================= */
 
-    private static final AprilTagFieldLayout FIELD =
-        AprilTagFieldLayout.loadField(AprilTagFields.k2026RebuiltAndymark);
+    /** Field version is chosen in FieldConstants (AndyMark / Welded). */
+    private static final AprilTagFieldLayout FIELD = FieldConstants.LAYOUT;
 
-    /** Hub centers in field coordinates (blue origin). Blue ≈ (4.63, 4.03), red ≈ (11.92, 4.03). */
+    /** Hub centers in field coordinates (blue origin). AndyMark: blue ≈ (4.61, 4.02), red ≈ (11.90, 4.02). */
     public static final Translation2d BLUE_HUB = centerOfTags(BLUE_HUB_TAG_IDS);
     public static final Translation2d RED_HUB  = centerOfTags(RED_HUB_TAG_IDS);
 
