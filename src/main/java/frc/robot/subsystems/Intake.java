@@ -2,10 +2,12 @@ package frc.robot.subsystems;
 
 import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
+import com.ctre.phoenix6.controls.Follower;
 import com.ctre.phoenix6.controls.MotionMagicDutyCycle;
 import com.ctre.phoenix6.controls.VelocityVoltage;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
+import com.ctre.phoenix6.signals.MotorAlignmentValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 
 import edu.wpi.first.math.MathUtil;
@@ -35,8 +37,9 @@ public class Intake extends SubsystemBase {
     public static final double MIN_DEG = 0.0;
     public static final double MAX_DEG = 135.0;
 
-    private final TalonFX roller = new TalonFX(11, CANBus.roboRIO());
-    private final TalonFX pivot  = new TalonFX(12, CANBus.roboRIO());
+    private final TalonFX roller = new TalonFX(15, CANBus.roboRIO());
+    private final TalonFX roller_left = new TalonFX(15, CANBus.roboRIO());
+    private final TalonFX pivot  = new TalonFX(24, CANBus.roboRIO());
 
     private final MotionMagicDutyCycle pivotRequest = new MotionMagicDutyCycle(0);
     private final VelocityVoltage rollerRequest = new VelocityVoltage(0).withSlot(0).withEnableFOC(true);
@@ -49,12 +52,15 @@ public class Intake extends SubsystemBase {
         rollerCfg.MotorOutput.Inverted             = InvertedValue.CounterClockwise_Positive;
         rollerCfg.MotorOutput.PeakForwardDutyCycle =  0.8;
         rollerCfg.MotorOutput.PeakReverseDutyCycle = -0.8;
-        rollerCfg.Slot0.kP = 0.5;
+        rollerCfg.Slot0.kP = 0.2;
         rollerCfg.CurrentLimits.StatorCurrentLimit       = 80;
         rollerCfg.CurrentLimits.StatorCurrentLimitEnable = true;
         rollerCfg.CurrentLimits.SupplyCurrentLimit       = 40;
         rollerCfg.CurrentLimits.SupplyCurrentLimitEnable = true;
+        roller_left.setControl(new Follower(roller.getDeviceID(), MotorAlignmentValue.Opposed));
         roller.getConfigurator().apply(rollerCfg, 0.050);
+        roller_left.getConfigurator().apply(rollerCfg, 0.050);
+
 
         TalonFXConfiguration pivotCfg = new TalonFXConfiguration();
         pivotCfg.MotorOutput.NeutralMode          = NeutralModeValue.Coast;
