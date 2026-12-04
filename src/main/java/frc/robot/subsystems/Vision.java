@@ -5,7 +5,6 @@ import java.util.List;
 import java.util.StringJoiner;
 
 import edu.wpi.first.apriltag.AprilTagFieldLayout;
-import edu.wpi.first.apriltag.AprilTagFields;
 import edu.wpi.first.cameraserver.CameraServer;
 import edu.wpi.first.cscore.HttpCamera;
 import edu.wpi.first.cscore.HttpCamera.HttpCameraKind;
@@ -23,6 +22,7 @@ import edu.wpi.first.wpilibj.smartdashboard.FieldObject2d;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
+import frc.robot.FieldConstants;
 import frc.robot.LimelightHelpers;
 import frc.robot.LimelightHelpers.PoseEstimate;
 import frc.robot.LimelightHelpers.RawFiducial;
@@ -56,9 +56,8 @@ public class Vision extends SubsystemBase {
     /** How much we trust vision: std dev (m) for 1 tag at 1 m. Bigger = trust vision less. */
     private static final double XY_STD_DEV_AT_1M = 0.1;
 
-    /** Official 2026 tag positions. ONLY used to draw the seen tags in AdvantageScope 3D. */
-    private static final AprilTagFieldLayout FIELD_LAYOUT =
-        AprilTagFieldLayout.loadField(AprilTagFields.k2026RebuiltWelded);
+    /** Tag positions (FieldConstants). ONLY used to draw seen tags + the field-size check, NOT for the pose. */
+    private static final AprilTagFieldLayout FIELD_LAYOUT = FieldConstants.LAYOUT;
 
     /* ======================================================================= */
 
