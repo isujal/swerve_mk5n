@@ -41,9 +41,9 @@ public class Hood extends SubsystemBase {
     private static final int MOTOR_ID = 52;
     private static final CANBus CAN_BUS = CANBus.roboRIO();
     private static final double GEAR_RATIO = 60.8417;   // motor rotations per 1 hood rotation
-    public static final double MIN_DEG = 2.5;           // never go below this
+    public static final double MIN_DEG = 5;           // never go below this
     public static final double MAX_DEG = 38.0;          // never go above this
-    public static final double HOME_DEG = 2.5;          // stowed position
+    public static final double HOME_DEG = 5;          // stowed position
     public static final double AT_TARGET_TOL_DEG = 1.0; // "close enough" for shooting
 
     /* Homing: lower the hood slowly until it presses on the hard stop */

@@ -41,11 +41,11 @@ public class ShotCalculator extends SubsystemBase {
     public static final double[][] HOOD_TABLE = {
         // distance m, hood deg
         { 1.9, 4.5 },
-        { 2.17, 8.0 },
-        { 2.4, 11.0 },
-        { 2.7, 16.0 },
-        { 3.0, 20.0 },
-        { 3.2, 22.0 },
+        { 2.17, 12.0 },
+        { 2.4, 16.0 },
+        { 2.7, 20.0 },
+        { 3.0, 24.0 },
+        { 3.2, 28.0 },
     };
 
     /** Flywheel speed for every shot (no RPM table yet). 1500 = your current ShootSeq value. */
