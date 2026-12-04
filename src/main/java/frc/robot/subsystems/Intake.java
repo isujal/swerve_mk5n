@@ -38,7 +38,7 @@ public class Intake extends SubsystemBase {
     public static final double MAX_DEG = 135.0;
 
     private final TalonFX roller = new TalonFX(15, CANBus.roboRIO());
-    private final TalonFX roller_left = new TalonFX(15, CANBus.roboRIO());
+    private final TalonFX roller_left = new TalonFX(16, CANBus.roboRIO());
     private final TalonFX pivot  = new TalonFX(24, CANBus.roboRIO());
 
     private final MotionMagicDutyCycle pivotRequest = new MotionMagicDutyCycle(0);
