@@ -11,8 +11,8 @@
             "title": "Field",
             "x": 0.0,
             "y": 0.0,
-            "width": 1024.0,
-            "height": 512.0,
+            "width": 768.0,
+            "height": 384.0,
             "type": "Field",
             "properties": {
               "topic": "/SmartDashboard/Auto Field",
@@ -29,7 +29,7 @@
           },
           {
             "title": "Match Time",
-            "x": 1024.0,
+            "x": 768.0,
             "y": 0.0,
             "width": 256.0,
             "height": 128.0,
@@ -44,7 +44,7 @@
           },
           {
             "title": "Mode",
-            "x": 1280.0,
+            "x": 1024.0,
             "y": 0.0,
             "width": 128.0,
             "height": 128.0,
@@ -55,25 +55,8 @@
             }
           },
           {
-            "title": "Battery",
-            "x": 1408.0,
-            "y": 0.0,
-            "width": 256.0,
-            "height": 128.0,
-            "type": "Voltage View",
-            "properties": {
-              "period": 0.06,
-              "topic": "/SmartDashboard/Match/Battery V",
-              "min_value": 10.0,
-              "max_value": 13.0,
-              "divisions": 6,
-              "inverted": false,
-              "orientation": "horizontal"
-            }
-          },
-          {
             "title": "READY TO SHOOT",
-            "x": 1024.0,
+            "x": 768.0,
             "y": 128.0,
             "width": 256.0,
             "height": 256.0,
@@ -88,9 +71,37 @@
             }
           },
           {
-            "title": "Aimed",
-            "x": 1280.0,
+            "title": "Feeding",
+            "x": 1024.0,
             "y": 128.0,
+            "width": 128.0,
+            "height": 128.0,
+            "type": "Boolean Box",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Shot/Feeding",
+              "true_color": 4283215696,
+              "false_color": 4294198070,
+              "true_icon": "None",
+              "false_icon": "None"
+            }
+          },
+          {
+            "title": "limelight",
+            "x": 1152.0,
+            "y": 0.0,
+            "width": 384.0,
+            "height": 256.0,
+            "type": "Camera Stream",
+            "properties": {
+              "topic": "/CameraPublisher/limelight",
+              "period": 0.06
+            }
+          },
+          {
+            "title": "Aimed",
+            "x": 1024.0,
+            "y": 256.0,
             "width": 128.0,
             "height": 128.0,
             "type": "Boolean Box",
@@ -105,30 +116,14 @@
           },
           {
             "title": "In Range",
-            "x": 1408.0,
-            "y": 128.0,
+            "x": 1152.0,
+            "y": 256.0,
             "width": 128.0,
             "height": 128.0,
             "type": "Boolean Box",
             "properties": {
               "period": 0.06,
               "topic": "/SmartDashboard/Shot/In Range",
-              "true_color": 4283215696,
-              "false_color": 4294198070,
-              "true_icon": "None",
-              "false_icon": "None"
-            }
-          },
-          {
-            "title": "Feeding",
-            "x": 1536.0,
-            "y": 128.0,
-            "width": 128.0,
-            "height": 128.0,
-            "type": "Boolean Box",
-            "properties": {
-              "period": 0.06,
-              "topic": "/SmartDashboard/Shot/Feeding",
               "true_color": 4283215696,
               "false_color": 4294198070,
               "true_icon": "None",
@@ -168,9 +163,34 @@
             }
           },
           {
+            "title": "Auto Mode",
+            "x": 0.0,
+            "y": 384.0,
+            "width": 256.0,
+            "height": 128.0,
+            "type": "ComboBox Chooser",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Auto Mode",
+              "sort_options": false
+            }
+          },
+          {
+            "title": "Vision",
+            "x": 256.0,
+            "y": 384.0,
+            "width": 384.0,
+            "height": 128.0,
+            "type": "Large Text Display",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Localization/Status"
+            }
+          },
+          {
             "title": "Vision Used",
-            "x": 1536.0,
-            "y": 256.0,
+            "x": 640.0,
+            "y": 384.0,
             "width": 128.0,
             "height": 128.0,
             "type": "Boolean Box",
@@ -184,102 +204,9 @@
             }
           },
           {
-            "title": "Hub Distance m",
-            "x": 1024.0,
-            "y": 384.0,
-            "width": 128.0,
-            "height": 128.0,
-            "type": "Text Display",
-            "properties": {
-              "period": 0.06,
-              "topic": "/SmartDashboard/Shot/Distance m",
-              "show_submit_button": false
-            }
-          },
-          {
-            "title": "Hood Target",
-            "x": 1152.0,
-            "y": 384.0,
-            "width": 128.0,
-            "height": 128.0,
-            "type": "Text Display",
-            "properties": {
-              "period": 0.06,
-              "topic": "/SmartDashboard/Shot/Hood Target deg",
-              "show_submit_button": false
-            }
-          },
-          {
-            "title": "Hood Actual",
-            "x": 1280.0,
-            "y": 384.0,
-            "width": 128.0,
-            "height": 128.0,
-            "type": "Text Display",
-            "properties": {
-              "period": 0.06,
-              "topic": "/SmartDashboard/Hood/AngleDeg",
-              "show_submit_button": false
-            }
-          },
-          {
-            "title": "Aim Error deg",
-            "x": 1408.0,
-            "y": 384.0,
-            "width": 128.0,
-            "height": 128.0,
-            "type": "Text Display",
-            "properties": {
-              "period": 0.06,
-              "topic": "/SmartDashboard/Shot/Aim Error deg",
-              "show_submit_button": false
-            }
-          },
-          {
-            "title": "All CAN OK",
-            "x": 1536.0,
-            "y": 384.0,
-            "width": 128.0,
-            "height": 128.0,
-            "type": "Boolean Box",
-            "properties": {
-              "period": 0.06,
-              "topic": "/SmartDashboard/Health/All Connected",
-              "true_color": 4283215696,
-              "false_color": 4294198070,
-              "true_icon": "None",
-              "false_icon": "None"
-            }
-          },
-          {
-            "title": "Auto Mode",
-            "x": 0.0,
-            "y": 512.0,
-            "width": 256.0,
-            "height": 128.0,
-            "type": "ComboBox Chooser",
-            "properties": {
-              "period": 0.06,
-              "topic": "/SmartDashboard/Auto Mode",
-              "sort_options": false
-            }
-          },
-          {
-            "title": "Vision",
-            "x": 256.0,
-            "y": 512.0,
-            "width": 256.0,
-            "height": 128.0,
-            "type": "Large Text Display",
-            "properties": {
-              "period": 0.06,
-              "topic": "/SmartDashboard/Localization/Status"
-            }
-          },
-          {
             "title": "Since Vision s",
-            "x": 512.0,
-            "y": 512.0,
+            "x": 768.0,
+            "y": 384.0,
             "width": 128.0,
             "height": 128.0,
             "type": "Text Display",
@@ -291,8 +218,8 @@
           },
           {
             "title": "Use Vision",
-            "x": 640.0,
-            "y": 512.0,
+            "x": 896.0,
+            "y": 384.0,
             "width": 128.0,
             "height": 128.0,
             "type": "Toggle Switch",
@@ -302,9 +229,38 @@
             }
           },
           {
+            "title": "Vision In Auto",
+            "x": 1024.0,
+            "y": 384.0,
+            "width": 128.0,
+            "height": 128.0,
+            "type": "Toggle Switch",
+            "properties": {
+              "topic": "/SmartDashboard/Localization/Vision In Auto",
+              "period": 0.06
+            }
+          },
+          {
+            "title": "Battery",
+            "x": 1152.0,
+            "y": 384.0,
+            "width": 256.0,
+            "height": 128.0,
+            "type": "Voltage View",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Match/Battery V",
+              "min_value": 10.0,
+              "max_value": 13.0,
+              "divisions": 6,
+              "inverted": false,
+              "orientation": "horizontal"
+            }
+          },
+          {
             "title": "BROWNOUT",
-            "x": 896.0,
-            "y": 512.0,
+            "x": 1408.0,
+            "y": 384.0,
             "width": 128.0,
             "height": 128.0,
             "type": "Boolean Box",
@@ -318,9 +274,87 @@
             }
           },
           {
-            "title": "Flywheel RPM",
+            "title": "Hub Distance m",
             "x": 0.0,
-            "y": 640.0,
+            "y": 512.0,
+            "width": 128.0,
+            "height": 128.0,
+            "type": "Text Display",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Shot/Distance m",
+              "show_submit_button": false
+            }
+          },
+          {
+            "title": "Hood Target",
+            "x": 128.0,
+            "y": 512.0,
+            "width": 128.0,
+            "height": 128.0,
+            "type": "Text Display",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Shot/Hood Target deg",
+              "show_submit_button": false
+            }
+          },
+          {
+            "title": "Hood Actual",
+            "x": 256.0,
+            "y": 512.0,
+            "width": 128.0,
+            "height": 128.0,
+            "type": "Text Display",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Hood/AngleDeg",
+              "show_submit_button": false
+            }
+          },
+          {
+            "title": "Aim Error deg",
+            "x": 384.0,
+            "y": 512.0,
+            "width": 128.0,
+            "height": 128.0,
+            "type": "Text Display",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Shot/Aim Error deg",
+              "show_submit_button": false
+            }
+          },
+          {
+            "type": "Text Display",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Intake/PivotDeg",
+              "show_submit_button": false
+            },
+            "title": "Pivot Deg",
+            "x": 512.0,
+            "y": 512.0,
+            "width": 128.0,
+            "height": 128.0
+          },
+          {
+            "type": "Text Display",
+            "properties": {
+              "period": 0.06,
+              "topic": "/SmartDashboard/Intake/PivotTargetDeg",
+              "show_submit_button": false
+            },
+            "title": "Pivot Target",
+            "x": 640.0,
+            "y": 512.0,
+            "width": 128.0,
+            "height": 128.0
+          },
+          {
+            "title": "Flywheel RPM",
+            "x": 768.0,
+            "y": 512.0,
             "width": 128.0,
             "height": 128.0,
             "type": "Text Display",
@@ -332,8 +366,8 @@
           },
           {
             "title": "Flywheel Target",
-            "x": 128.0,
-            "y": 640.0,
+            "x": 896.0,
+            "y": 512.0,
             "width": 128.0,
             "height": 128.0,
             "type": "Text Display",
@@ -345,8 +379,8 @@
           },
           {
             "title": "Indexer RPM",
-            "x": 256.0,
-            "y": 640.0,
+            "x": 1024.0,
+            "y": 512.0,
             "width": 128.0,
             "height": 128.0,
             "type": "Text Display",
@@ -358,8 +392,8 @@
           },
           {
             "title": "Feeder RPM",
-            "x": 384.0,
-            "y": 640.0,
+            "x": 1152.0,
+            "y": 512.0,
             "width": 128.0,
             "height": 128.0,
             "type": "Text Display",
@@ -371,8 +405,8 @@
           },
           {
             "title": "Intake RPM",
-            "x": 512.0,
-            "y": 640.0,
+            "x": 1280.0,
+            "y": 512.0,
             "width": 128.0,
             "height": 128.0,
             "type": "Text Display",
@@ -383,48 +417,25 @@
             }
           },
           {
-            "title": "Drive m/s",
-            "x": 640.0,
-            "y": 640.0,
+            "title": "All CAN OK",
+            "x": 1408.0,
+            "y": 512.0,
             "width": 128.0,
             "height": 128.0,
-            "type": "Text Display",
+            "type": "Boolean Box",
             "properties": {
               "period": 0.06,
-              "topic": "/SmartDashboard/Match/Drive Speed mps",
-              "show_submit_button": false
-            }
-          },
-          {
-            "title": "CAN rio %",
-            "x": 768.0,
-            "y": 640.0,
-            "width": 128.0,
-            "height": 128.0,
-            "type": "Text Display",
-            "properties": {
-              "period": 0.06,
-              "topic": "/SmartDashboard/Match/CAN rio %",
-              "show_submit_button": false
-            }
-          },
-          {
-            "title": "CAN drive %",
-            "x": 896.0,
-            "y": 640.0,
-            "width": 128.0,
-            "height": 128.0,
-            "type": "Text Display",
-            "properties": {
-              "period": 0.06,
-              "topic": "/SmartDashboard/Match/CAN drive %",
-              "show_submit_button": false
+              "topic": "/SmartDashboard/Health/All Connected",
+              "true_color": 4283215696,
+              "false_color": 4294198070,
+              "true_icon": "None",
+              "false_icon": "None"
             }
           },
           {
             "title": "Drive A",
             "x": 0.0,
-            "y": 768.0,
+            "y": 640.0,
             "width": 128.0,
             "height": 128.0,
             "type": "Text Display",
@@ -437,7 +448,7 @@
           {
             "title": "Steer A",
             "x": 128.0,
-            "y": 768.0,
+            "y": 640.0,
             "width": 128.0,
             "height": 128.0,
             "type": "Text Display",
@@ -450,7 +461,7 @@
           {
             "title": "Shooter A",
             "x": 256.0,
-            "y": 768.0,
+            "y": 640.0,
             "width": 128.0,
             "height": 128.0,
             "type": "Text Display",
@@ -463,7 +474,7 @@
           {
             "title": "Hood A",
             "x": 384.0,
-            "y": 768.0,
+            "y": 640.0,
             "width": 128.0,
             "height": 128.0,
             "type": "Text Display",
@@ -476,7 +487,7 @@
           {
             "title": "Indexer A",
             "x": 512.0,
-            "y": 768.0,
+            "y": 640.0,
             "width": 128.0,
             "height": 128.0,
             "type": "Text Display",
@@ -489,7 +500,7 @@
           {
             "title": "Feeder A",
             "x": 640.0,
-            "y": 768.0,
+            "y": 640.0,
             "width": 128.0,
             "height": 128.0,
             "type": "Text Display",
@@ -502,7 +513,7 @@
           {
             "title": "Intake A",
             "x": 768.0,
-            "y": 768.0,
+            "y": 640.0,
             "width": 128.0,
             "height": 128.0,
             "type": "Text Display",
@@ -515,7 +526,7 @@
           {
             "title": "TOTAL A",
             "x": 896.0,
-            "y": 768.0,
+            "y": 640.0,
             "width": 128.0,
             "height": 128.0,
             "type": "Text Display",
@@ -526,28 +537,28 @@
             }
           },
           {
-            "title": "limelight",
-            "x": 1024.0,
-            "y": 512.0,
-            "width": 640.0,
-            "height": 384.0,
-            "type": "Camera Stream",
+            "type": "Large Text Display",
             "properties": {
-              "topic": "/CameraPublisher/limelight",
-              "period": 0.06
-            }
+              "period": 0.06,
+              "topic": "/SmartDashboard/Health/Hottest"
+            },
+            "title": "Hottest Motor",
+            "x": 1024.0,
+            "y": 640.0,
+            "width": 256.0,
+            "height": 128.0
           },
           {
-            "title": "Vision In Auto",
-            "x": 768.0,
-            "y": 512.0,
-            "width": 128.0,
-            "height": 128.0,
-            "type": "Toggle Switch",
+            "type": "Large Text Display",
             "properties": {
-              "topic": "/SmartDashboard/Localization/Vision In Auto",
-              "period": 0.06
-            }
+              "period": 0.06,
+              "topic": "/SmartDashboard/Health/Disconnected"
+            },
+            "title": "Disconnected",
+            "x": 1280.0,
+            "y": 640.0,
+            "width": 256.0,
+            "height": 128.0
           }
         ]
       }

@@ -153,7 +153,7 @@ public class Hood extends SubsystemBase {
 
     @Override
     public void periodic() {
-        SmartDashboard.putNumber("Hood/AngleDeg", getAngleDeg());
+        SmartDashboard.putNumber("Hood/AngleDeg", Math.round(getAngleDeg() * 100.0) / 100.0);
         SmartDashboard.putNumber("Hood/TargetDeg", targetDeg);
         SmartDashboard.putNumber("Hood/ErrorDeg", targetDeg - getAngleDeg());
         SmartDashboard.putBoolean("Hood/AtTarget", isAtTarget());
