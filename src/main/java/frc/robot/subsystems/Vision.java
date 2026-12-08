@@ -31,10 +31,7 @@ import frc.robot.LimelightHelpers.RawFiducial;
 public class Vision extends SubsystemBase {
 
     
-    private static final String LIMELIGHT = "limelight";
-
-    /** Dashboard key: allow vision to correct the pose during autonomous. Default false (off). */
-    private static final String VISION_IN_AUTO_KEY = "Localization/Vision In Auto";
+    private static final String LIMELIGHT = "limelight-centre";
 
     /*
      * Where the camera lens is on the robot, measured from the CENTER of the robot on the FLOOR.
@@ -86,11 +83,6 @@ public class Vision extends SubsystemBase {
         // On/off switch on the dashboard (Elastic "Use Vision" toggle).
         SmartDashboard.putBoolean("Localization/Use Vision", true);
 
-        // Vision during AUTONOMOUS (Elastic "Vision In Auto" toggle). Starts OFF after every reboot:
-        //   OFF -> autos run on wheels + gyro only (safe for testing paths without a real field)
-        //   ON  -> autos are corrected by AprilTags (turn ON for matches / a real field)
-        SmartDashboard.putBoolean(VISION_IN_AUTO_KEY, false);
-
         // Show the Limelight video in Elastic (Camera Stream widget -> /CameraPublisher/limelight).
         if (RobotBase.isReal()) {
             int team = RobotController.getTeamNumber();   // e.g. 9609 -> static IP 10.96.9.11
@@ -122,10 +114,7 @@ public class Vision extends SubsystemBase {
 
         // STEP 3: decide if we trust it.
         String problem = findProblem(estimate, useMegaTag1, drive.Speeds.omegaRadiansPerSecond);
-        boolean visionSwitchOn = SmartDashboard.getBoolean("Localization/Use Vision", true);
-        boolean blockedInAuto = DriverStation.isAutonomous()
-            && !SmartDashboard.getBoolean(VISION_IN_AUTO_KEY, false);
-        boolean useVision = visionSwitchOn && !blockedInAuto;
+        boolean useVision = SmartDashboard.getBoolean("Localization/Use Vision", true);
         boolean accepted = problem == null && useVision;
 
         // STEP 4: if trusted, blend it into the drivetrain pose.
@@ -143,8 +132,7 @@ public class Vision extends SubsystemBase {
 
         // STEP 5: show everything on the dashboards.
         String status = problem != null ? problem
-            : !visionSwitchOn ? "Vision OFF (dashboard toggle)"
-            : blockedInAuto ? "Vision OFF in auto (Vision In Auto toggle)"
+            : !useVision ? "Vision OFF (dashboard toggle)"
             : "Using " + estimate.tagCount + " tag(s)";
         publish(estimate, useMegaTag1, accepted, status, xyStdDev);
     }

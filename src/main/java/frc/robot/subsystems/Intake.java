@@ -63,7 +63,7 @@ public class Intake extends SubsystemBase {
 
 
         TalonFXConfiguration pivotCfg = new TalonFXConfiguration();
-        pivotCfg.MotorOutput.NeutralMode          = NeutralModeValue.Brake;
+        pivotCfg.MotorOutput.NeutralMode          = NeutralModeValue.Coast;
         pivotCfg.MotorOutput.Inverted             = InvertedValue.CounterClockwise_Positive;
         pivotCfg.MotorOutput.PeakForwardDutyCycle =  0.7;
         pivotCfg.MotorOutput.PeakReverseDutyCycle = -0.7;
