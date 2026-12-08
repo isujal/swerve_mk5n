@@ -110,7 +110,7 @@ public class Intake extends SubsystemBase {
     @Override
     public void periodic() {
         SmartDashboard.putBoolean("Intake/PivotEnabled", PIVOT_ENABLED);
-        SmartDashboard.putNumber("Intake/PivotDeg", getPivotDeg());
+        SmartDashboard.putNumber("Intake/PivotDeg", Math.round(getPivotDeg() * 10.0) / 10.0);
         SmartDashboard.putNumber("Intake/PivotTargetDeg", pivotTargetDeg);
         SmartDashboard.putNumber("Intake/RollerRPM", roller.getVelocity().getValueAsDouble() * 60.0);
     }
