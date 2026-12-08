@@ -65,6 +65,7 @@ public class RobotContainer {
      * to face the hub. TargetDirection is a FIELD angle (BlueAlliance perspective), while the
      * stick stays driver-relative, so it works the same on red and blue.
      */
+
     private static final double AIM_KP = 5.0;                 // heading P gain (rad/s per rad of error)
     private static final double AIM_MAX_TURN_RAD_PER_SEC = 2.0;
     private final SwerveRequest.FieldCentricFacingAngle aimDrive = new SwerveRequest.FieldCentricFacingAngle()
@@ -153,7 +154,8 @@ public class RobotContainer {
         // PathPlanner named commands MUST be registered before the autos are loaded (buildAutoChooser).
         // In the PathPlanner GUI add a "Named Command" block called VisionShoot.
         // NamedCommands.registerCommand("VisionShoot", visionShoot().withTimeout(3.0));
-registerNamedCommands();
+        
+        registerNamedCommands();
         buildAutoChooser();
 
         SmartDashboard.putData("Auto Mode", autoChooser);
@@ -256,8 +258,8 @@ registerNamedCommands();
 
         joystick.a().whileTrue(drivetrain.applyRequest(() -> brake));
 
-        joystick.povUp().onTrue(Commands.runOnce(() -> intake.nudgePivot(2), intake));
-        joystick.povDown().onTrue(Commands.runOnce(() -> intake.nudgePivot(-2), intake));
+        joystick.povUp().onTrue(Commands.runOnce(() -> intake.nudgePivot(0.5), intake));
+        joystick.povDown().onTrue(Commands.runOnce(() -> intake.nudgePivot(-0.5), intake));
 
         joystick.povRight().onTrue(Commands.runOnce(() -> shotCalc.nudgeTestHood(0.5)));
         joystick.povLeft().onTrue(Commands.runOnce(() -> shotCalc.nudgeTestHood(-0.5)));
