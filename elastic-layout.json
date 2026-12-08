@@ -87,14 +87,14 @@
             }
           },
           {
-            "title": "limelight",
+            "title": "limelight-centre",
             "x": 1152.0,
             "y": 0.0,
             "width": 384.0,
             "height": 256.0,
             "type": "Camera Stream",
             "properties": {
-              "topic": "/CameraPublisher/limelight",
+              "topic": "/CameraPublisher/limelight-centre",
               "period": 0.06
             }
           },

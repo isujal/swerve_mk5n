@@ -39,7 +39,7 @@ public class Vision extends SubsystemBase {
      * roll/pitch/yaw in degrees (pitch > 0 = camera tilted UP, yaw > 0 = camera turned LEFT).
      * MEASURE THESE ON YOUR ROBOT. Wrong numbers = wrong pose.
      */
-    
+                      
     private static final double CAM_FORWARD_M = 0.30;
     private static final double CAM_SIDE_M = 0.0;
     private static final double CAM_UP_M = 0.25;

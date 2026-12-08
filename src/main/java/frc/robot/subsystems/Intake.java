@@ -34,7 +34,7 @@ public class Intake extends SubsystemBase {
     public static final double PIVOT_DEPLOY_DEG = 110.0; // intake out (RB, and after shooting)
 
     private static final double PIVOT_GEAR_RATIO = 45.9375; // motor rotations per pivot rotation
-    public static final double MIN_DEG = 0.0;
+    public static final double MIN_DEG = -50.0;
     public static final double MAX_DEG = 135.0;
 
     private final TalonFX roller = new TalonFX(41, CANBus.roboRIO());

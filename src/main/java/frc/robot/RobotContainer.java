@@ -280,8 +280,8 @@ registerNamedCommands();
         private void registerNamedCommands() {
 
         NamedCommands.registerCommand("IntakeOn",
-                traced("IntakeOn", new InstantCommand(() -> intake.setRollerSpeed(75))
-                .alongWith(new InstantCommand(() -> intake.setPivotDeg(-10)))));
+                traced("IntakeOn", new InstantCommand(() -> intake.setRollerSpeed(100))
+                .alongWith(new InstantCommand(() -> intake.setPivotDeg(-8)))));
         // NamedCommands.registerCommand("IntakeTransfer",
         //         traced("IntakeTransfer", new InstantCommand(() -> intake.setIntakeRollerRPM(300))
         //                 .alongWith(new InstantCommand(() -> intake.setIntakePosition(45)))));
