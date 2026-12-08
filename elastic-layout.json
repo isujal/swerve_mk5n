@@ -526,14 +526,26 @@
             }
           },
           {
-            "title": "limelight-centre",
+            "title": "limelight",
             "x": 1024.0,
             "y": 512.0,
             "width": 640.0,
             "height": 384.0,
             "type": "Camera Stream",
             "properties": {
-              "topic": "/CameraPublisher/limelight-centre",
+              "topic": "/CameraPublisher/limelight",
+              "period": 0.06
+            }
+          },
+          {
+            "title": "Vision In Auto",
+            "x": 768.0,
+            "y": 896.0,
+            "width": 256.0,
+            "height": 128.0,
+            "type": "Toggle Switch",
+            "properties": {
+              "topic": "/SmartDashboard/Localization/Vision In Auto",
               "period": 0.06
             }
           }
@@ -2420,14 +2432,26 @@
             }
           },
           {
-            "title": "limelight-centre",
+            "title": "limelight",
             "x": 1024.0,
             "y": 512.0,
             "width": 512.0,
             "height": 256.0,
             "type": "Camera Stream",
             "properties": {
-              "topic": "/CameraPublisher/limelight-centre",
+              "topic": "/CameraPublisher/limelight",
+              "period": 0.06
+            }
+          },
+          {
+            "title": "Vision In Auto",
+            "x": 1536.0,
+            "y": 128.0,
+            "width": 256.0,
+            "height": 128.0,
+            "type": "Toggle Switch",
+            "properties": {
+              "topic": "/SmartDashboard/Localization/Vision In Auto",
               "period": 0.06
             }
           }
