@@ -268,7 +268,7 @@
             "title": "Vision",
             "x": 256.0,
             "y": 512.0,
-            "width": 384.0,
+            "width": 256.0,
             "height": 128.0,
             "type": "Large Text Display",
             "properties": {
@@ -278,7 +278,7 @@
           },
           {
             "title": "Since Vision s",
-            "x": 640.0,
+            "x": 512.0,
             "y": 512.0,
             "width": 128.0,
             "height": 128.0,
@@ -291,7 +291,7 @@
           },
           {
             "title": "Use Vision",
-            "x": 768.0,
+            "x": 640.0,
             "y": 512.0,
             "width": 128.0,
             "height": 128.0,
@@ -540,8 +540,8 @@
           {
             "title": "Vision In Auto",
             "x": 768.0,
-            "y": 896.0,
-            "width": 256.0,
+            "y": 512.0,
+            "width": 128.0,
             "height": 128.0,
             "type": "Toggle Switch",
             "properties": {
