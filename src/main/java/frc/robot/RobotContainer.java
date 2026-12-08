@@ -35,6 +35,7 @@ import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 import frc.robot.commands.VisionShootCommand;
@@ -151,8 +152,8 @@ public class RobotContainer {
 
         // PathPlanner named commands MUST be registered before the autos are loaded (buildAutoChooser).
         // In the PathPlanner GUI add a "Named Command" block called VisionShoot.
-        NamedCommands.registerCommand("VisionShoot", visionShoot().withTimeout(3.0));
-
+        // NamedCommands.registerCommand("VisionShoot", visionShoot().withTimeout(3.0));
+registerNamedCommands();
         buildAutoChooser();
 
         SmartDashboard.putData("Auto Mode", autoChooser);
@@ -273,6 +274,39 @@ public class RobotContainer {
             logger.telemeterize(state);
             autoField.setRobotPose(state.Pose);
         });
+    }
+
+
+        private void registerNamedCommands() {
+
+        NamedCommands.registerCommand("IntakeOn",
+                traced("IntakeOn", new InstantCommand(() -> intake.setRollerSpeed(75))));
+        // NamedCommands.registerCommand("IntakeTransfer",
+        //         traced("IntakeTransfer", new InstantCommand(() -> intake.setIntakeRollerRPM(300))
+        //                 .alongWith(new InstantCommand(() -> intake.setIntakePosition(45)))));
+        NamedCommands.registerCommand("Intake Off", traced("Intake Off", new InstantCommand(() -> intake.stopRoller())));
+        NamedCommands.registerCommand("FeederOn",
+                traced("FeederOn", new InstantCommand(() -> indexer.setIndexerRPM(6000))
+                        .alongWith(new InstantCommand(() -> indexer.setFeederRPM(4200)))));
+        NamedCommands.registerCommand("FeederOff", traced("FeederOff", new InstantCommand(() -> indexer.stopFeeder())
+                .alongWith(new InstantCommand(() -> indexer.stopIndexer()))));
+
+        // NamedCommands.registerCommand("Shooter Command", traced("Shooter Command", new ShooterCommand(shooter)));
+
+
+
+    }
+
+
+        private static Command traced(String name, Command c) {
+        return c.beforeStarting(() -> {
+            System.out.println("[AUTO] start " + name);
+            SmartDashboard.putBoolean("Auto/" + name + " running", true);
+        })
+                .finallyDo(interrupted -> {
+                    System.out.println("[AUTO] end   " + name + (interrupted ? " (cancelled)" : ""));
+                    SmartDashboard.putBoolean("Auto/" + name + " running", false);
+                });
     }
 
     /* ===================== SHOOTING COMMANDS ===================== */

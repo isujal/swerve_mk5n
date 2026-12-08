@@ -37,9 +37,9 @@ public class Intake extends SubsystemBase {
     public static final double MIN_DEG = 0.0;
     public static final double MAX_DEG = 135.0;
 
-    private final TalonFX roller = new TalonFX(15, CANBus.roboRIO());
-    private final TalonFX roller_left = new TalonFX(16, CANBus.roboRIO());
-    private final TalonFX pivot  = new TalonFX(24, CANBus.roboRIO());
+    private final TalonFX roller = new TalonFX(41, CANBus.roboRIO());
+    private final TalonFX roller_left = new TalonFX(42, CANBus.roboRIO());
+    private final TalonFX pivot  = new TalonFX(43, CANBus.roboRIO());
 
     private final MotionMagicDutyCycle pivotRequest = new MotionMagicDutyCycle(0);
     private final VelocityVoltage rollerRequest = new VelocityVoltage(0).withSlot(0).withEnableFOC(true);
@@ -63,7 +63,7 @@ public class Intake extends SubsystemBase {
 
 
         TalonFXConfiguration pivotCfg = new TalonFXConfiguration();
-        pivotCfg.MotorOutput.NeutralMode          = NeutralModeValue.Coast;
+        pivotCfg.MotorOutput.NeutralMode          = NeutralModeValue.Brake;
         pivotCfg.MotorOutput.Inverted             = InvertedValue.CounterClockwise_Positive;
         pivotCfg.MotorOutput.PeakForwardDutyCycle =  0.7;
         pivotCfg.MotorOutput.PeakReverseDutyCycle = -0.7;

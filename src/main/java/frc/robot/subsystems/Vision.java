@@ -31,7 +31,7 @@ import frc.robot.LimelightHelpers.RawFiducial;
 public class Vision extends SubsystemBase {
 
     
-    private static final String LIMELIGHT = "limelight-centre";
+    private static final String LIMELIGHT = "limelight";
 
     /*
      * Where the camera lens is on the robot, measured from the CENTER of the robot on the FLOOR.

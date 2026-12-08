@@ -22,10 +22,10 @@ import frc.robot.RobotHealth;
  */
 public class Shooter extends SubsystemBase {
 
-    private final TalonFX rightUp   = new TalonFX(20, CANBus.roboRIO()); // leader
-    private final TalonFX rightDown = new TalonFX(19, CANBus.roboRIO());
-    private final TalonFX leftUp    = new TalonFX(21, CANBus.roboRIO());
-    private final TalonFX leftDown  = new TalonFX(22, CANBus.roboRIO());
+    private final TalonFX rightUp   = new TalonFX(49, CANBus.roboRIO()); // leader
+    private final TalonFX rightDown = new TalonFX(48, CANBus.roboRIO());
+    private final TalonFX leftUp    = new TalonFX(50, CANBus.roboRIO());
+    private final TalonFX leftDown  = new TalonFX(51, CANBus.roboRIO());
 
     private final VelocityVoltage velocityRequest = new VelocityVoltage(0).withSlot(0).withEnableFOC(true);
 

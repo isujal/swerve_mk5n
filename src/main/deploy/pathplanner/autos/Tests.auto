@@ -7,7 +7,19 @@
         {
           "type": "path",
           "data": {
-            "pathName": "SimplePath"
+            "pathName": "intake_path "
+          }
+        },
+        {
+          "type": "named",
+          "data": {
+            "name": "intake_command"
+          }
+        },
+        {
+          "type": "sequential",
+          "data": {
+            "commands": []
           }
         }
       ]

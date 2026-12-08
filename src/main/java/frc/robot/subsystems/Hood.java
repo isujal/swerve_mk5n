@@ -38,7 +38,7 @@ import frc.robot.RobotHealth;
 public class Hood extends SubsystemBase {
 
     /* ======================= SETTINGS ======================= */
-    private static final int MOTOR_ID = 18;
+    private static final int MOTOR_ID = 45;
     private static final CANBus CAN_BUS = CANBus.roboRIO();
     private static final double GEAR_RATIO = 60.8417;   // motor rotations per 1 hood rotation
     public static final double MIN_DEG = 5;           // never go below this

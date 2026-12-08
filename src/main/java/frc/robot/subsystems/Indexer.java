@@ -20,9 +20,9 @@ import frc.robot.RobotHealth;
  */
 public class Indexer extends SubsystemBase {
 
-    private final TalonFX indexer     = new TalonFX(14, CANBus.roboRIO());
-    private final TalonFX leftFeeder  = new TalonFX(23, CANBus.roboRIO()); // leader
-    private final TalonFX rightFeeder = new TalonFX(17, CANBus.roboRIO()); // follower
+    private final TalonFX indexer     = new TalonFX(44, CANBus.roboRIO());
+    private final TalonFX leftFeeder  = new TalonFX(47, CANBus.roboRIO()); // leader
+    private final TalonFX rightFeeder = new TalonFX(46, CANBus.roboRIO()); // follower
 
     private final VelocityVoltage indexerRequest = new VelocityVoltage(0.0);
     private final VelocityVoltage feederRequest  = new VelocityVoltage(0.0);
