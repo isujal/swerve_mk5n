@@ -282,7 +282,7 @@ public class RobotContainer {
         private void registerNamedCommands() {
 
         NamedCommands.registerCommand("IntakeOn",
-                traced("IntakeOn", new InstantCommand(() -> intake.setRollerSpeed(100))
+                traced("IntakeOn", new InstantCommand(() -> intake.setRollerVoltage(16))
                 .alongWith(new InstantCommand(() -> intake.setPivotDeg(-8)))));
         // NamedCommands.registerCommand("IntakeTransfer",
         //         traced("IntakeTransfer", new InstantCommand(() -> intake.setIntakeRollerRPM(300))

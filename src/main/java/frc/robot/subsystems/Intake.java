@@ -99,6 +99,10 @@ public class Intake extends SubsystemBase {
         roller.setControl(rollerRequest.withVelocity(value));
     }
 
+    public void setRollerVoltage(double value) {
+        roller.setVoltage(value);
+    }
+
     public void stopRoller() {
         roller.setVoltage(0);
     }
