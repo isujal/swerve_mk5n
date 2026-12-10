@@ -34,6 +34,7 @@ import edu.wpi.first.wpilibj2.command.Subsystem;
  *   new HardStopHomingCommand("Hood", hoodMotor, HardStopHomingCommand.Config.GENTLE.withSeekVolts(-1.0),
  *                             hood::goHome, hood);
  */
+
 public class HardStopHomingCommand extends Command {
 
     /**
