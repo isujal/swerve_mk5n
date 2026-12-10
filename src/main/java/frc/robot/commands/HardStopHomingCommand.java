@@ -44,6 +44,8 @@ import edu.wpi.first.wpilibj2.command.Subsystem;
  *
  * All rotations / velocities are MOTOR rotations (the TalonFX's own units), not mechanism degrees.
  */
+
+ 
 public class HardStopHomingCommand extends Command {
 
     public record Config(
@@ -137,7 +139,7 @@ public class HardStopHomingCommand extends Command {
                     peakAmps = Math.max(peakAmps, amps);
                     boolean onStop = amps > cfg.stallAmps() && vel < cfg.stallVelocityRps();
                     if (stallDebouncer.calculate(onStop)) {
-                        stallRot = pos;                        // remember where the stop is
+                        stallRot = pos;                       
                         state = State.RELAX;
                         relaxTimer.restart();
                     } else if (Math.abs(travel) > cfg.maxTravelRotations()) {
@@ -148,15 +150,15 @@ public class HardStopHomingCommand extends Command {
                 }
             }
             case RELAX -> {
-                // stop pushing: coast, let it spring back / settle on the stop by itself
+
                 motor.setControl(coast);
                 double relaxed = Math.abs(pos - stallRot);
                 SmartDashboard.putNumber("Homing/" + name + "/RelaxRot", round(relaxed));
 
                 boolean still = relaxTimer.get() > MIN_RELAX_SEC && vel < cfg.settleVelocityRps();
                 if (settleDebouncer.calculate(still) || relaxTimer.get() > MAX_RELAX_SEC) {
-                    motor.stopMotor();                         // brake again
-                    motor.setPosition(0);                      // HERE = 0 (touching, not pushing)
+                    motor.stopMotor();                      
+                    motor.setPosition(0);         
                     zeroed = true;
                     result = "HOMED (0 = relaxed on the stop, sprang back " + round(relaxed) + " rot"
                         + (relaxTimer.get() > MAX_RELAX_SEC ? ", relax timed out" : "") + ")";

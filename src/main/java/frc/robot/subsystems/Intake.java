@@ -31,7 +31,7 @@ public class Intake extends SubsystemBase {
     /* Pivot positions (degrees, 0 = where it sits at power-on). Same values as your original sequences. */
     public static final double PIVOT_HOME_DEG = 0.0;     // InitSeq (Y)
     public static final double PIVOT_SHOOT_DEG = 50.0;   // while shooting (LT / RT / B)
-    public static final double PIVOT_DEPLOY_DEG = 110.0; // intake out (RB, and after shooting)
+    public static final double PIVOT_DEPLOY_DEG = 50.0; // intake out (RB, and after shooting)
 
     private static final double PIVOT_GEAR_RATIO = 45.9375; // motor rotations per pivot rotation
     public static final double MIN_DEG = -50.0;
