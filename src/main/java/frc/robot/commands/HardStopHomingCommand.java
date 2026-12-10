@@ -16,54 +16,61 @@ import edu.wpi.first.wpilibj2.command.Subsystem;
  *
  *   1. SEEK    : drive SLOWLY toward the hard stop (small voltage).
  *                "On the stop" = current HIGH  AND  motor (almost) NOT moving, for stallTimeSec.
- *                -> motor.setPosition(0)   (0 = exactly at the hard stop)
- *   2. BACKOFF : drive slowly the other way a SMALL, FIXED distance (backoffRotations), so it stops
- *                pushing on the stop (no more noise). Ends early if the current is already low and
- *                the motor has moved at least half of that distance.
- *   3. DONE    : stop the motor, run onHomed (e.g. "go to the stowed angle").
+ *                (the motor is now pushing on the stop and the slack is squeezed out)
+ *   2. RELEASE : drive slowly the OTHER way until the current spike is gone
+ *                (current below releaseAmps). That is the point where the mechanism just touches
+ *                the stop without pushing on it = its natural resting point.
+ *                -> stop the motor there and call it 0.
+ *   3. DONE    : run onHomed (may be null). The mechanism is NOT moved anywhere else.
  *
  * Safety:
- *   - The first STARTUP_IGNORE_SEC are ignored (a motor starting from rest briefly draws high current).
- *   - maxTravelRotations: if the motor turns more than this while seeking, something is wrong
- *     (wrong direction, slipping belt, no stop) -> stop, NOT re-zeroed.
+ *   - The first STARTUP_IGNORE_SEC of each phase are ignored (current transients when starting/reversing).
+ *   - maxTravelRotations: seeking further than this = something is wrong (direction, slipping, no stop)
+ *     -> stop, NOT re-zeroed.
  *   - timeoutSec: stop not found in time -> stop, NOT re-zeroed.
+ *   - maxBackoffRotations: if the current never drops while backing off, it stops there and uses the
+ *     hard stop (stall point) as 0 instead, and says so in Result.
  *   - Voltage requests ignore soft limits on purpose (the soft limit would block reaching the stop).
  *
- * Dashboard (Homing/<name>/...): State, Amps, VelocityRps, TravelRot (how far it moved while seeking),
- *   PeakAmps, Result. Use these numbers to tune.
+ * Dashboard (Homing/<name>/...): State, Amps, VelocityRps, PeakAmps,
+ *   TravelRot   how far it moved while seeking,
+ *   ReleaseRot  how far from the stall point the current spike stopped (= the squeeze / slack),
+ *   Result.
  *
  * All rotations / velocities are MOTOR rotations (the TalonFX's own units), not mechanism degrees.
  */
-
 public class HardStopHomingCommand extends Command {
 
     public record Config(
-            double seekVolts,           // SIGN = direction toward the stop. Small: -0.4 .. -1.0
-            double stallAmps,           // current while pushing on the stop must be ABOVE this
-            double stallVelocityRps,    // motor speed while on the stop must be BELOW this
-            double stallTimeSec,        // both must hold this long
-            double backoffVolts,        // size of the back-off voltage (direction is automatic)
-            double backoffRotations,    // how far to back off (motor rotations)
-            double releaseAmps,         // "free again" current
-            double maxTravelRotations,  // never seek further than this (motor rotations)
-            double timeoutSec) {        // give up after this
+            double seekVolts,            // SIGN = direction toward the stop. Small: -0.4 .. -1.0
+            double stallAmps,            // current while pushing on the stop must be ABOVE this
+            double stallVelocityRps,     // motor speed while on the stop must be BELOW this
+            double stallTimeSec,         // both must hold this long
+            double backoffVolts,         // size of the release voltage (direction is automatic). Small!
+            double releaseAmps,          // "spike gone" = current BELOW this
+            double maxBackoffRotations,  // safety: never back off further than this
+            double maxTravelRotations,   // safety: never seek further than this
+            double timeoutSec) {         // safety: give up after this
 
         /** Safe starting values for a small geared mechanism (hood, wrist, small arm). */
-        public static final Config GENTLE = new Config(-0.5, 10.0, 0.3, 0.10, 0.4, 0.3, 5.0, 10.0, 4.0);
+        public static final Config GENTLE = new Config(-0.5, 10.0, 0.3, 0.10, 0.3, 6.0, 0.6, 10.0, 4.0);
 
-        public Config withSeekVolts(double v)        { return new Config(v, stallAmps, stallVelocityRps, stallTimeSec, backoffVolts, backoffRotations, releaseAmps, maxTravelRotations, timeoutSec); }
-        public Config withStallAmps(double a)        { return new Config(seekVolts, a, stallVelocityRps, stallTimeSec, backoffVolts, backoffRotations, releaseAmps, maxTravelRotations, timeoutSec); }
-        public Config withStallVelocity(double rps)  { return new Config(seekVolts, stallAmps, rps, stallTimeSec, backoffVolts, backoffRotations, releaseAmps, maxTravelRotations, timeoutSec); }
-        public Config withBackoff(double volts, double rotations) { return new Config(seekVolts, stallAmps, stallVelocityRps, stallTimeSec, volts, rotations, releaseAmps, maxTravelRotations, timeoutSec); }
-        public Config withReleaseAmps(double a)      { return new Config(seekVolts, stallAmps, stallVelocityRps, stallTimeSec, backoffVolts, backoffRotations, a, maxTravelRotations, timeoutSec); }
-        public Config withMaxTravel(double rot)      { return new Config(seekVolts, stallAmps, stallVelocityRps, stallTimeSec, backoffVolts, backoffRotations, releaseAmps, rot, timeoutSec); }
-        public Config withTimeout(double s)          { return new Config(seekVolts, stallAmps, stallVelocityRps, stallTimeSec, backoffVolts, backoffRotations, releaseAmps, maxTravelRotations, s); }
+        public Config withSeekVolts(double v)        { return new Config(v, stallAmps, stallVelocityRps, stallTimeSec, backoffVolts, releaseAmps, maxBackoffRotations, maxTravelRotations, timeoutSec); }
+        public Config withStallAmps(double a)        { return new Config(seekVolts, a, stallVelocityRps, stallTimeSec, backoffVolts, releaseAmps, maxBackoffRotations, maxTravelRotations, timeoutSec); }
+        public Config withStallVelocity(double rps)  { return new Config(seekVolts, stallAmps, rps, stallTimeSec, backoffVolts, releaseAmps, maxBackoffRotations, maxTravelRotations, timeoutSec); }
+        public Config withBackoffVolts(double v)     { return new Config(seekVolts, stallAmps, stallVelocityRps, stallTimeSec, v, releaseAmps, maxBackoffRotations, maxTravelRotations, timeoutSec); }
+        public Config withReleaseAmps(double a)      { return new Config(seekVolts, stallAmps, stallVelocityRps, stallTimeSec, backoffVolts, a, maxBackoffRotations, maxTravelRotations, timeoutSec); }
+        public Config withMaxBackoff(double rot)     { return new Config(seekVolts, stallAmps, stallVelocityRps, stallTimeSec, backoffVolts, releaseAmps, rot, maxTravelRotations, timeoutSec); }
+        public Config withMaxTravel(double rot)      { return new Config(seekVolts, stallAmps, stallVelocityRps, stallTimeSec, backoffVolts, releaseAmps, maxBackoffRotations, rot, timeoutSec); }
+        public Config withTimeout(double s)          { return new Config(seekVolts, stallAmps, stallVelocityRps, stallTimeSec, backoffVolts, releaseAmps, maxBackoffRotations, maxTravelRotations, s); }
     }
 
-    private enum State { SEEK, BACKOFF, DONE, FAILED }
+    private enum State { SEEK, RELEASE, DONE, FAILED }
 
-    private static final double STARTUP_IGNORE_SEC = 0.25;
-    private static final double MAX_BACKOFF_SEC = 1.0;
+    private static final double STARTUP_IGNORE_SEC = 0.25;  // seek: motor starting from rest
+    private static final double REVERSE_IGNORE_SEC = 0.06;  // release: current flips when reversing
+    private static final double RELEASE_DEBOUNCE_SEC = 0.04;
+    private static final double MAX_RELEASE_SEC = 1.5;
 
     private final String name;
     private final TalonFX motor;
@@ -72,19 +79,21 @@ public class HardStopHomingCommand extends Command {
     private final VoltageOut voltage = new VoltageOut(0).withIgnoreSoftwareLimits(true).withEnableFOC(false);
 
     private final Timer timer = new Timer();
-    private final Timer backoffTimer = new Timer();
+    private final Timer releaseTimer = new Timer();
     private Debouncer stallDebouncer;
+    private Debouncer releaseDebouncer;
     private State state;
     private boolean zeroed;
     private double startRot;
+    private double stallRot;
     private double peakAmps;
-    private String failReason;
+    private String result;
 
     /**
      * @param name         shown on the dashboard (Homing/<name>/...)
-     * @param motor        the TalonFX to home (its position becomes 0 at the hard stop)
+     * @param motor        the TalonFX to home (its position becomes 0 where the current spike stops)
      * @param cfg          tuning numbers (start with Config.GENTLE)
-     * @param onHomed      runs once after a successful homing (e.g. move to the stowed position); may be null
+     * @param onHomed      runs once after a successful homing; may be null
      * @param requirements the subsystem that owns the motor, so nothing else drives it meanwhile
      */
     public HardStopHomingCommand(String name, TalonFX motor, Config cfg, Runnable onHomed,
@@ -100,10 +109,11 @@ public class HardStopHomingCommand extends Command {
     @Override
     public void initialize() {
         stallDebouncer = new Debouncer(cfg.stallTimeSec());
+        releaseDebouncer = new Debouncer(RELEASE_DEBOUNCE_SEC);
         state = State.SEEK;
         zeroed = false;
         peakAmps = 0;
-        failReason = "";
+        result = "";
         startRot = motor.getPosition().getValueAsDouble();
         timer.restart();
         SmartDashboard.putBoolean("Homing/" + name + "/Homed", false);
@@ -125,10 +135,9 @@ public class HardStopHomingCommand extends Command {
                     peakAmps = Math.max(peakAmps, amps);
                     boolean onStop = amps > cfg.stallAmps() && vel < cfg.stallVelocityRps();
                     if (stallDebouncer.calculate(onStop)) {
-                        motor.setPosition(0);                  // THE hard stop = 0
-                        zeroed = true;
-                        state = State.BACKOFF;
-                        backoffTimer.restart();
+                        stallRot = pos;                        // remember where the stop is
+                        state = State.RELEASE;
+                        releaseTimer.restart();
                     } else if (Math.abs(travel) > cfg.maxTravelRotations()) {
                         fail("moved " + round(travel) + " rot without finding the stop (direction? slipping?)");
                     } else if (timer.get() > cfg.timeoutSec()) {
@@ -136,14 +145,26 @@ public class HardStopHomingCommand extends Command {
                     }
                 }
             }
-            case BACKOFF -> {
-                // away from the stop, a small fixed distance
+            case RELEASE -> {
+                // slowly away from the stop until the current spike is gone
                 motor.setControl(voltage.withOutput(-seekDir * Math.abs(cfg.backoffVolts())));
-                double movedAway = Math.abs(pos);              // position is 0 at the stop
-                boolean farEnough = movedAway >= cfg.backoffRotations();
-                boolean freeEarly = movedAway >= cfg.backoffRotations() / 2 && amps < cfg.releaseAmps();
-                if (farEnough || freeEarly || backoffTimer.get() > MAX_BACKOFF_SEC) {
+                double away = Math.abs(pos - stallRot);
+                SmartDashboard.putNumber("Homing/" + name + "/ReleaseRot", round(away));
+
+                boolean spikeGone = releaseTimer.get() > REVERSE_IGNORE_SEC && amps < cfg.releaseAmps();
+                if (releaseDebouncer.calculate(spikeGone)) {
                     motor.stopMotor();
+                    motor.setPosition(0);                      // HERE = 0 (spike just stopped)
+                    zeroed = true;
+                    result = "HOMED (0 = where the spike stopped, " + round(away) + " rot off the stop)";
+                    state = State.DONE;
+                } else if (away > cfg.maxBackoffRotations() || releaseTimer.get() > MAX_RELEASE_SEC) {
+                    // current never dropped: fall back to the hard stop itself as 0
+                    motor.stopMotor();
+                    motor.setPosition(pos - stallRot);          // 0 = stall point
+                    zeroed = true;
+                    result = "HOMED, spike never dropped below " + cfg.releaseAmps()
+                        + " A -> 0 = hard stop (raise releaseAmps?)";
                     state = State.DONE;
                 }
             }
@@ -158,7 +179,7 @@ public class HardStopHomingCommand extends Command {
 
     private void fail(String why) {
         motor.stopMotor();
-        failReason = why;
+        result = "FAILED: " + why;
         state = State.FAILED;
     }
 
@@ -170,20 +191,18 @@ public class HardStopHomingCommand extends Command {
     @Override
     public void end(boolean interrupted) {
         motor.stopMotor();
-        SmartDashboard.putBoolean("Homing/" + name + "/Homed", zeroed);
-
-        String result;
-        if (!zeroed) {
-            result = "FAILED: " + (interrupted ? "interrupted before reaching the stop" : failReason);
-            DriverStation.reportWarning(name + " homing " + result + " - NOT re-zeroed", false);
-        } else {
-            result = interrupted ? "ZEROED (interrupted during back-off)" : "HOMED";
-            if (!interrupted && onHomed != null) {
-                onHomed.run();
-            }
+        if (interrupted && !zeroed) {
+            result = "FAILED: interrupted before homing finished";
         }
+        SmartDashboard.putBoolean("Homing/" + name + "/Homed", zeroed);
         SmartDashboard.putString("Homing/" + name + "/State", zeroed ? "HOMED" : "FAILED");
         SmartDashboard.putString("Homing/" + name + "/Result", result);
+
+        if (!zeroed) {
+            DriverStation.reportWarning(name + " homing " + result + " - NOT re-zeroed", false);
+        } else if (onHomed != null) {
+            onHomed.run();
+        }
     }
 
     private static double round(double v) {

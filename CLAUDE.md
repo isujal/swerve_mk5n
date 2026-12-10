@@ -37,7 +37,7 @@ Tests: `AutoFilesTest` loads every `.path` and `.traj` in `src/main/deploy`, so 
 
 **Mechanisms.** All mechanisms use TalonFX on `CANBus.roboRIO()`, with CAN IDs hard-coded in each subsystem (Intake 41–43, Hood 45, Shooter 48–51 with followers). `RobotHealth` publishes battery, match time and per-motor current/temperature/connection status.
 
-**Homing.** `commands/HardStopHomingCommand` is a reusable, encoder-less zeroing command for any TalonFX: seek slowly into the hard stop until a current spike (= position 0), back off until the current drops, then run a callback. `Hood.homeCommand()` uses it; it runs on Back and automatically at every teleop start (`HOME_HOOD_ON_TELEOP` in `RobotContainer`). Dashboard: `Homing/<name>/State|Amps|Homed`.
+**Homing.** `commands/HardStopHomingCommand` is a reusable, encoder-less zeroing command for any TalonFX: seek slowly into the hard stop until a current spike (high current AND not moving), then back off slowly until the spike is gone; that point (touching, not pushing) = position 0, and the mechanism stays there. `Hood.homeCommand()` uses it; it runs on Back and automatically at every teleop start (`HOME_HOOD_ON_TELEOP` in `RobotContainer`). Dashboard: `Homing/<name>/State|Result|Amps|PeakAmps|VelocityRps|TravelRot|ReleaseRot|Homed`.
 
 **Generated code.** `generated/TunerConstants.java` comes from CTRE Tuner X. Regenerate it rather than hand-editing it, except for deliberate gain changes. `LimelightHelpers.java` is a vendored library file.
 
