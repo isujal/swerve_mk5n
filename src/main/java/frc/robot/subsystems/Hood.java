@@ -23,9 +23,9 @@ import frc.robot.commands.HardStopHomingCommand;
  * 0 deg = the hood resting on its LOWER HARD STOP. + degrees = hood goes UP.
  * The TalonFX counts from 0 when the MOTOR powers on, so 0 is only right if the hood was resting on
  * its stop at power-on. homeCommand() fixes it any time (and runs automatically at every teleop start):
- * it lowers the hood slowly until it presses on the stop (current spike), then backs off slowly until
- * the spike is gone. THAT point (hood just touching the stop, not pushing) = 0 deg, and the hood stays
- * there. See HardStopHomingCommand.
+ * it lowers the hood slowly until it presses on the stop (current spike), then stops pushing and lets
+ * the hood relax onto the stop. THAT point (hood just touching the stop, not pushing) = 0 deg, and the
+ * hood stays there. See HardStopHomingCommand.
  *
  * Safety:
  *   - every target is clamped to MIN_DEG..MAX_DEG in code, AND
@@ -51,16 +51,14 @@ public class Hood extends SubsystemBase {
      * (60.84 motor rotations = 360 deg of hood, so 1 motor rotation = 5.9 deg of hood).
      *   seek -0.5 V (negative = hood DOWN)   -> about 20 deg/s, gentle on the stop
      *   on the stop = > 10 A AND < 0.3 rot/s, for 0.1 s
-     *   then back off at 0.3 V until the current is below 5 A -> stop there = 0 deg (hood stays there)
-     *   safety: back off at most 0.6 rot (about 3.5 deg); give up after 9 rot (about 53 deg) or 5 s
+     *   then COAST until it stops moving (< 0.05 rot/s for 0.25 s) -> that point = 0 deg (hood stays there)
+     *   safety: give up after 9 rot (about 53 deg) or 5 s
      */
     private static final HardStopHomingCommand.Config HOMING = HardStopHomingCommand.Config.GENTLE
         .withSeekVolts(-0.5)
         .withStallAmps(10.0)
         .withStallVelocity(0.3)
-        .withBackoffVolts(0.3)
-        .withReleaseAmps(5.0)
-        .withMaxBackoff(0.6)
+        .withSettle(0.05, 0.25)
         .withMaxTravel(9.0)
         .withTimeout(5.0);
     /* ======================================================== */
@@ -116,8 +114,7 @@ public class Hood extends SubsystemBase {
     }
 
     /**
-     * HOMING (robot must be ENABLED): press on the stop, back off until the current spike stops,
-     * that point = 0 deg. The hood STAYS there (no move afterwards).
+     * HOMING (robot must be ENABLED): press on the stop, relax onto it, that point = 0 deg. The hood STAYS there (no move afterwards).
      * If the stop is not found it does NOT re-zero (warning on the Driver Station).
      */
     public Command homeCommand() {
