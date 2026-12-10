@@ -100,6 +100,9 @@ public class RobotContainer {
     private final RobotHealth health = new RobotHealth(drivetrain);
 
     /** Hood angle for the manual (no vision) backup shot = your old ShootSeq value. */
+    /** Home the hood on its hard stop every time teleop starts. */
+    private static final boolean HOME_HOOD_ON_TELEOP = true;
+
     private static final double MANUAL_HOOD_DEG = 20.0;
 
     /*
@@ -265,6 +268,12 @@ public class RobotContainer {
         joystick.povLeft().onTrue(Commands.runOnce(() -> shotCalc.nudgeTestHood(-0.5)));
 
         joystick.back().onTrue(hood.homeCommand());
+
+        // AUTO HOMING: every time TELEOP starts, the hood finds its hard stop (0 deg) and goes home.
+        // Set HOME_HOOD_ON_TELEOP = false to turn this off (Back button still homes by hand).
+        if (HOME_HOOD_ON_TELEOP) {
+            RobotModeTriggers.teleop().onTrue(hood.homeCommand());
+        }
 
         // Reset the field-centric heading on left bumper press.
         joystick.leftBumper().onTrue(drivetrain.runOnce(drivetrain::seedFieldCentric));

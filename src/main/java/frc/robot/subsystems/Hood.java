@@ -5,18 +5,16 @@ import java.util.function.DoubleSupplier;
 import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.MotionMagicDutyCycle;
-import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 
 import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.math.filter.Debouncer;
-import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.RobotHealth;
+import frc.robot.commands.HardStopHomingCommand;
 
 /**
  * The shooter HOOD: one Kraken/Falcon (TalonFX 52, roboRIO CAN bus) that tilts the hood.
@@ -24,8 +22,9 @@ import frc.robot.RobotHealth;
  *
  * 0 deg = the hood resting on its LOWER HARD STOP. + degrees = hood goes UP.
  * The TalonFX counts from 0 when the MOTOR powers on, so 0 is only right if the hood was resting on
- * its stop at power-on. homeCommand() fixes it any time: it lowers the hood gently until it presses on
- * the stop (current rises), and calls that 0.
+ * its stop at power-on. homeCommand() fixes it any time (and runs automatically at every teleop start):
+ * it lowers the hood slowly until it presses on the stop (current spike) = 0 deg, backs off until the
+ * current drops, then goes to HOME_DEG. See HardStopHomingCommand.
  *
  * Safety:
  *   - every target is clamped to MIN_DEG..MAX_DEG in code, AND
@@ -46,15 +45,20 @@ public class Hood extends SubsystemBase {
     public static final double HOME_DEG = 5;          // stowed position
     public static final double AT_TARGET_TOL_DEG = 1.0; // "close enough" for shooting
 
-    /* Homing: lower the hood slowly until it presses on the hard stop */
-    private static final double HOMING_VOLTS = -1.0;      // negative = hood DOWN, gentle
-    private static final double HOMING_STALL_AMPS = 15.0;  // current when it is pushing on the stop
-    private static final double HOMING_TIMEOUT_SEC = 3.0;  // give up (no zero) if the stop is not found
+    /*
+     * Homing numbers (see HardStopHomingCommand.Config):
+     *   seek -1.0 V (negative = hood DOWN), stall when > 15 A for 0.15 s,
+     *   back off 0.8 V until < 6 A for 0.1 s (max 0.5 s), give up after 3 s.
+     */
+    private static final HardStopHomingCommand.Config HOMING = HardStopHomingCommand.Config.GENTLE
+        .withSeekVolts(-1.0)
+        .withStallAmps(15.0)
+        .withReleaseAmps(6.0)
+        .withTimeout(3.0);
     /* ======================================================== */
 
     private final TalonFX motor = new TalonFX(MOTOR_ID, CAN_BUS);
     private final MotionMagicDutyCycle positionRequest = new MotionMagicDutyCycle(0);
-    private final VoltageOut homingRequest = new VoltageOut(0).withIgnoreSoftwareLimits(true);
 
     private double targetDeg = HOME_DEG;
 
@@ -104,30 +108,11 @@ public class Hood extends SubsystemBase {
     }
 
     /**
-     * HOMING (robot must be ENABLED): lowers the hood at 1 V until it presses on the stop
-     * (current above HOMING_STALL_AMPS for 0.15 s), sets that as 0 deg, then moves to HOME_DEG.
-     * If the stop is not found within HOMING_TIMEOUT_SEC it does NOT re-zero and prints a warning.
+     * HOMING (robot must be ENABLED): hard stop = 0 deg, back off, then go to HOME_DEG.
+     * If the stop is not found it does NOT re-zero (warning on the Driver Station).
      */
     public Command homeCommand() {
-        Debouncer stalled = new Debouncer(0.15);
-        boolean[] found = {false}; // set true the moment the stop is detected
-        return startRun(
-                () -> { stalled.calculate(false); found[0] = false; },
-                () -> motor.setControl(homingRequest.withOutput(HOMING_VOLTS)))
-            .until(() -> found[0] = stalled.calculate(
-                motor.getStatorCurrent().getValueAsDouble() > HOMING_STALL_AMPS))
-            .withTimeout(HOMING_TIMEOUT_SEC)
-            .finallyDo(interrupted -> {
-                if (found[0]) {
-                    zeroHere();
-                    goHome();
-                } else {
-                    motor.stopMotor();
-                    DriverStation.reportWarning("Hood homing: hard stop NOT found, hood NOT re-zeroed", false);
-                }
-                SmartDashboard.putBoolean("Hood/Homed", found[0]);
-            })
-            .withName("Hood Homing");
+        return new HardStopHomingCommand("Hood", motor, HOMING, this::goHome, this);
     }
 
     public double getAngleDeg() {
