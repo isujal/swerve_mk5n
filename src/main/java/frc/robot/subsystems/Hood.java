@@ -46,15 +46,21 @@ public class Hood extends SubsystemBase {
     public static final double AT_TARGET_TOL_DEG = 1.0; // "close enough" for shooting
 
     /*
-     * Homing numbers (see HardStopHomingCommand.Config):
-     *   seek -1.0 V (negative = hood DOWN), stall when > 15 A for 0.15 s,
-     *   back off 0.8 V until < 6 A for 0.1 s (max 0.5 s), give up after 3 s.
+     * Homing numbers (see HardStopHomingCommand.Config). Rotations/velocities are MOTOR units
+     * (60.84 motor rotations = 360 deg of hood, so 1 motor rotation = 5.9 deg of hood).
+     *   seek -0.5 V (negative = hood DOWN)   -> about 20 deg/s, gentle on the stop
+     *   on the stop = > 10 A AND < 0.3 rot/s, for 0.1 s
+     *   back off 0.4 V for 0.3 rot (about 1.8 deg), then go to HOME_DEG
+     *   give up after 9 rot (about 53 deg, more than the whole hood range) or 5 s
      */
     private static final HardStopHomingCommand.Config HOMING = HardStopHomingCommand.Config.GENTLE
-        .withSeekVolts(-1.0)
-        .withStallAmps(15.0)
-        .withReleaseAmps(6.0)
-        .withTimeout(3.0);
+        .withSeekVolts(-0.5)
+        .withStallAmps(10.0)
+        .withStallVelocity(0.3)
+        .withBackoff(0.4, 0.3)
+        .withReleaseAmps(5.0)
+        .withMaxTravel(9.0)
+        .withTimeout(5.0);
     /* ======================================================== */
 
     private final TalonFX motor = new TalonFX(MOTOR_ID, CAN_BUS);
